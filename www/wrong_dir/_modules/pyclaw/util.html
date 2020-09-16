@@ -1,0 +1,657 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>pyclaw.util &mdash; PyClaw 1.0 documentation</title>
+    
+    <link rel="stylesheet" href="../../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../../about.html" />
+    <link rel="top" title="PyClaw 1.0 documentation" href="../../index.html" />
+    <link rel="up" title="Module code" href="../index.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+<li><a href="../../index.html">Contents </a>|</li>
+<li><a href="../../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="../index.html" accesskey="U">Module code</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <h1>Source code for pyclaw.util</h1><div class="highlight"><pre>
+<span class="c">#!/usr/bin/env python</span>
+<span class="c"># encoding: utf-8</span>
+<span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">Pyclaw utility methods</span>
+
+<span class="sd">:Authors:</span>
+<span class="sd">    Kyle T. Mandli (2008-08-07) Initial version</span>
+<span class="sd">    </span>
+<span class="sd">    Randall J. LeVeque (2009-01-01) Added svn revision</span>
+<span class="sd">    </span>
+<span class="sd">    Kyle T. Mandli (2009-03-01) Added topo file utilities</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="c"># ============================================================================</span>
+<span class="c">#      Copyright (C) 2008 Kyle T. Mandli &lt;mandli@amath.washington.edu&gt;</span>
+<span class="c">#      Copyright (C) 2009 Randall J. LeVeque &lt;rjl@amath.washington.edu&gt;</span>
+<span class="c">#</span>
+<span class="c">#  Distributed under the terms of the Berkeley Software Distribution (BSD) </span>
+<span class="c">#  license</span>
+<span class="c">#                     http://www.opensource.org/licenses/</span>
+<span class="c"># ============================================================================</span>
+
+<span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">os</span><span class="o">,</span><span class="nn">sys</span>
+<span class="kn">import</span> <span class="nn">subprocess</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+<span class="kn">import</span> <span class="nn">tempfile</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="kn">as</span> <span class="nn">np</span>
+
+<div class="viewcode-block" id="run_app_from_main"><a class="viewcode-back" href="../../util.html#pyclaw.util.run_app_from_main">[docs]</a><span class="k">def</span> <span class="nf">run_app_from_main</span><span class="p">(</span><span class="n">application</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Runs an application from apps/, automatically parsing command line keyword</span>
+<span class="sd">    arguments (key=value) as parameters to the application, with positional</span>
+<span class="sd">    arguments being passed to PETSc (if it is enabled).</span>
+
+<span class="sd">    Perhaps we should take the PETSc approach of having a database of PyClaw</span>
+<span class="sd">    options that can be queried for options on specific objects within the</span>
+<span class="sd">    PyClaw runtime instead of front-loading everything through the application</span>
+<span class="sd">    main...</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c"># Arguments to the PyClaw should be keyword based, positional arguments</span>
+    <span class="c"># will be passed to PETSc</span>
+    <span class="n">petsc_args</span><span class="p">,</span> <span class="n">app_kwargs</span> <span class="o">=</span> <span class="n">_info_from_argv</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="s">&#39;use_petsc&#39;</span> <span class="ow">in</span> <span class="n">app_kwargs</span> <span class="ow">and</span> <span class="n">app_kwargs</span><span class="p">[</span><span class="s">&#39;use_petsc&#39;</span><span class="p">]:</span>
+        <span class="kn">import</span> <span class="nn">petsc4py</span>
+        <span class="n">petsc_args</span> <span class="o">=</span> <span class="p">[</span><span class="n">arg</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&#39;--&#39;</span><span class="p">,</span><span class="s">&#39;-&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="s">&#39;=&#39;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">arg</span><span class="p">]</span>
+        <span class="n">petsc4py</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">petsc_args</span><span class="p">)</span>
+
+    <span class="n">output</span><span class="o">=</span><span class="n">application</span><span class="p">(</span><span class="o">**</span><span class="n">app_kwargs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span>
+</div>
+<span class="k">class</span> <span class="nc">VerifyError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<div class="viewcode-block" id="gen_variants"><a class="viewcode-back" href="../../util.html#pyclaw.util.gen_variants">[docs]</a><span class="k">def</span> <span class="nf">gen_variants</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">verifier</span><span class="p">,</span> <span class="n">python_kernel</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+
+    <span class="n">arg_dicts</span> <span class="o">=</span> <span class="n">build_variant_arg_dicts</span><span class="p">(</span><span class="n">python_kernel</span><span class="p">)</span>
+    
+    <span class="k">for</span> <span class="n">test_kwargs</span> <span class="ow">in</span> <span class="n">arg_dicts</span><span class="p">:</span>
+        <span class="n">test_kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="p">(</span><span class="n">test_app</span><span class="p">,</span> <span class="n">application</span><span class="p">,</span> <span class="n">verifier</span><span class="p">,</span> <span class="n">test_kwargs</span><span class="p">)</span>
+    <span class="k">return</span>
+</div>
+<span class="k">def</span> <span class="nf">build_variant_arg_dicts</span><span class="p">(</span><span class="n">python_kernel</span><span class="p">):</span>
+    <span class="kn">import</span> <span class="nn">itertools</span>
+
+    <span class="c"># only test petsc4py if it is available</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">petsc4py</span>
+        <span class="n">use_petsc_opts</span><span class="o">=</span><span class="p">(</span><span class="bp">True</span><span class="p">,</span><span class="bp">False</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="n">use_petsc_opts</span> <span class="o">=</span> <span class="p">(</span><span class="bp">False</span><span class="p">,)</span>
+
+    <span class="n">kernel_opts</span> <span class="o">=</span> <span class="p">(</span><span class="s">&#39;Python&#39;</span><span class="p">,</span><span class="s">&#39;Fortran&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">python_kernel</span> <span class="k">else</span> <span class="p">(</span><span class="s">&#39;Fortran&#39;</span><span class="p">,)</span>
+    <span class="n">opt_names</span> <span class="o">=</span> <span class="s">&#39;use_petsc&#39;</span><span class="p">,</span><span class="s">&#39;kernel_language&#39;</span>
+    <span class="n">opt_product</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">use_petsc_opts</span><span class="p">,</span><span class="n">kernel_opts</span><span class="p">)</span>
+    <span class="n">arg_dicts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">opt_names</span><span class="p">,</span><span class="n">argset</span><span class="p">))</span> <span class="k">for</span> <span class="n">argset</span> <span class="ow">in</span> <span class="n">opt_product</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">arg_dicts</span>
+
+<span class="k">def</span> <span class="nf">test_app_variants</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">verifier</span><span class="p">,</span> <span class="n">python_kernel</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+
+    <span class="n">arg_dicts</span> <span class="o">=</span> <span class="n">build_variant_arg_dicts</span><span class="p">(</span><span class="n">python_kernel</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">test_kwargs</span> <span class="ow">in</span> <span class="n">arg_dicts</span><span class="p">:</span>
+        <span class="n">test_kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">test_app</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">verifier</span><span class="p">,</span> <span class="n">test_kwargs</span><span class="p">)</span>
+    <span class="k">return</span>
+
+<div class="viewcode-block" id="test_app"><a class="viewcode-back" href="../../util.html#pyclaw.util.test_app">[docs]</a><span class="k">def</span> <span class="nf">test_app</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">verifier</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">print</span> <span class="n">kwargs</span>
+
+    <span class="k">if</span> <span class="s">&#39;use_petsc&#39;</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;use_petsc&#39;</span><span class="p">]:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c"># don&#39;t duplicate serial test runs</span>
+            <span class="kn">from</span> <span class="nn">petsc4py</span> <span class="kn">import</span> <span class="n">PETSc</span>
+            <span class="n">rank</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">getRank</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">rank</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span>
+        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">pass</span>
+    
+    <span class="n">output</span> <span class="o">=</span> <span class="n">application</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">check_values</span> <span class="o">=</span> <span class="n">verifier</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+    
+    <span class="k">if</span> <span class="n">check_values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">inspect</span>
+        <span class="n">err</span> <span class="o">=</span> \
+        <span class="sd">&quot;&quot;&quot;%s</span>
+<span class="sd">********************************************************************************</span>
+<span class="sd">verification function</span>
+<span class="sd">%s</span>
+<span class="sd">args    : %s</span>
+<span class="sd">expected: %s</span>
+<span class="sd">test    : %s</span>
+<span class="sd">%s</span>
+<span class="sd">********************************************************************************</span>
+<span class="sd">&quot;&quot;&quot;</span> <span class="o">%</span> \
+        <span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getsourcefile</span><span class="p">(</span><span class="n">application</span><span class="p">),</span>
+         <span class="n">inspect</span><span class="o">.</span><span class="n">getsource</span><span class="p">(</span><span class="n">verifier</span><span class="p">),</span>
+         <span class="n">kwargs</span><span class="p">,</span>
+         <span class="n">check_values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+         <span class="n">check_values</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+         <span class="n">check_values</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="k">raise</span> <span class="n">VerifyError</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+    <span class="k">return</span>
+</div>
+<div class="viewcode-block" id="check_diff"><a class="viewcode-back" href="../../util.html#pyclaw.util.check_diff">[docs]</a><span class="k">def</span> <span class="nf">check_diff</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+
+    <span class="k">if</span> <span class="s">&#39;abstol&#39;</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">expected</span> <span class="o">-</span> <span class="n">test</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;abstol&#39;</span><span class="p">]:</span> <span class="k">return</span> <span class="bp">None</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="s">&#39;abstol  : </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;abstol&#39;</span><span class="p">])</span>
+    <span class="k">if</span> <span class="s">&#39;reltol&#39;</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">((</span><span class="n">expected</span> <span class="o">-</span> <span class="n">test</span><span class="p">)</span><span class="o">/</span><span class="n">expected</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;reltol&#39;</span><span class="p">]:</span> <span class="k">return</span> <span class="bp">None</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="s">&#39;reltol  : </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">kwargs</span><span class="p">[</span><span class="s">&#39;reltol&#39;</span><span class="p">])</span>
+        
+<span class="c"># ============================================================================</span>
+<span class="c">#  F2PY Utility Functions</span>
+<span class="c"># ============================================================================</span></div>
+<div class="viewcode-block" id="compile_library"><a class="viewcode-back" href="../../util.html#pyclaw.util.compile_library">[docs]</a><span class="k">def</span> <span class="nf">compile_library</span><span class="p">(</span><span class="n">source_list</span><span class="p">,</span><span class="n">module_name</span><span class="p">,</span><span class="n">interface_functions</span><span class="o">=</span><span class="p">[],</span>
+                        <span class="n">local_path</span><span class="o">=</span><span class="s">&#39;./&#39;</span><span class="p">,</span><span class="n">library_path</span><span class="o">=</span><span class="s">&#39;./&#39;</span><span class="p">,</span><span class="n">f2py_flags</span><span class="o">=</span><span class="s">&#39;&#39;</span><span class="p">,</span>
+                        <span class="n">FC</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">FFLAGS</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span><span class="n">recompile</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span><span class="n">clean</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Compiles and wraps fortran source into a callable module in python.</span>
+<span class="sd">    </span>
+<span class="sd">    This function uses f2py to create an interface from python to the fortran</span>
+<span class="sd">    sources in source_list.  The source_list can either be a list of names</span>
+<span class="sd">    of source files in which case compile_library will search for the file in</span>
+<span class="sd">    local_path and then in library_path.  If a path is given, the file will be</span>
+<span class="sd">    checked to see if it exists, if not it will look for the file in the above</span>
+<span class="sd">    resolution order.  If any source file is not found, an IOException is</span>
+<span class="sd">    raised.  </span>
+<span class="sd">    </span>
+<span class="sd">    The list interface_functions allows the user to specify which fortran </span>
+<span class="sd">    functions are actually available to python.  The interface functions are</span>
+<span class="sd">    assumed to be in the file with their name, i.e. claw1 is located in</span>
+<span class="sd">    &#39;claw1.f95&#39; or &#39;claw1.f&#39;.</span>
+<span class="sd">    </span>
+<span class="sd">    The interface from fortran may be different than the original function</span>
+<span class="sd">    call in fortran so the user should make sure to check the automatically </span>
+<span class="sd">    created doc string for the fortran module for proper use.</span>
+<span class="sd">    </span>
+<span class="sd">    Source files will not be recompiled if they have not been changed.</span>
+<span class="sd">    </span>
+<span class="sd">    One set of options of note is for enabling OpenMP, it requires the usual</span>
+<span class="sd">    fortran flags but the OpenMP library also must be compiled in, this is</span>
+<span class="sd">    done with the flag -lgomp.  The call to compile_library would then be:</span>
+<span class="sd">    </span>
+<span class="sd">    compile_library(src,module_name,f2py_flags=&#39;-lgomp&#39;,FFLAGS=&#39;-fopenmp&#39;)</span>
+<span class="sd">    </span>
+<span class="sd">    For complete optimization use:</span>
+<span class="sd">    </span>
+<span class="sd">    FFLAGS=&#39;-O3 -fopenmp -funroll-loops -finline-functions -fdefault-real-8&#39;</span>
+<span class="sd">    </span>
+<span class="sd">    :Input:</span>
+<span class="sd">     - *source_list* - (list of strings) List of source files, if these are </span>
+<span class="sd">       just names of the source files, i.e. &#39;bc1.f&#39; then they will be searched</span>
+<span class="sd">       for in the default source resolution order, if an explicit path is </span>
+<span class="sd">       given, i.e. &#39;./bc1.f&#39;, then the function will use that source if it can</span>
+<span class="sd">       find it.</span>
+<span class="sd">     - *module_name* - (string) Name of the resulting module</span>
+<span class="sd">     - *interface_functions* - (list of strings) List of function names to </span>
+<span class="sd">       provide access to, if empty, all functions are accessible to python.  </span>
+<span class="sd">       Defaults to [].</span>
+<span class="sd">     - *local_path* - (string) The base path for source resolution, defaults </span>
+<span class="sd">       to &#39;./&#39;.</span>
+<span class="sd">     - *library_path* - (string) The library path for source resolution, </span>
+<span class="sd">       defaults to &#39;./&#39;.</span>
+<span class="sd">     - *f2py_flags* - (string) f2py flags to be passed</span>
+<span class="sd">     - *FC* - (string) Override the environment variable FC and use it to </span>
+<span class="sd">       compile, note that this does not replace the compiler that f2py uses, </span>
+<span class="sd">       only the object file compilation (functions that do not have </span>
+<span class="sd">       interfaces)</span>
+<span class="sd">     - *FFLAGS* - (string) Override the environment variable FFLAGS and pass </span>
+<span class="sd">       them to the fortran compiler</span>
+<span class="sd">     - *recompile* - (bool) Force recompilation of the library, defaults to </span>
+<span class="sd">       False</span>
+<span class="sd">     - *clean* - (bool) Force a clean build of all source files</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="c"># Setup logger    </span>
+    <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s">&#39;f2py&#39;</span><span class="p">)</span>
+    <span class="n">temp_file</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryFile</span><span class="p">()</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s">&#39;Compiling </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">module_name</span><span class="p">)</span>
+    
+    <span class="c"># Force recompile if the clean flag is set</span>
+    <span class="k">if</span> <span class="n">clean</span><span class="p">:</span>
+        <span class="n">recompile</span> <span class="o">=</span> <span class="bp">True</span>
+    
+    <span class="c"># Expand local_path and library_path</span>
+    <span class="n">local_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expandvars</span><span class="p">(</span><span class="n">local_path</span><span class="p">)</span>
+    <span class="n">local_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">local_path</span><span class="p">)</span>
+    <span class="n">library_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expandvars</span><span class="p">(</span><span class="n">library_path</span><span class="p">)</span>
+    <span class="n">library_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">library_path</span><span class="p">)</span>
+    
+    <span class="c"># Fetch environment variables we need for compilation</span>
+    <span class="k">if</span> <span class="n">FC</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">has_key</span><span class="p">(</span><span class="s">&#39;FC&#39;</span><span class="p">):</span>
+            <span class="n">FC</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s">&#39;FC&#39;</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">FC</span> <span class="o">=</span> <span class="s">&#39;gfortran&#39;</span>
+      
+    <span class="k">if</span> <span class="n">FFLAGS</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>          
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">has_key</span><span class="p">(</span><span class="s">&#39;FFLAGS&#39;</span><span class="p">):</span>
+            <span class="n">FFLAGS</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s">&#39;FFLAGS&#39;</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">FFLAGS</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+    
+    <span class="c"># Create the list of paths to sources</span>
+    <span class="n">path_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="n">source_list</span><span class="p">:</span>
+        <span class="c"># Check to see if the source looks like a path, i.e. it contains the </span>
+        <span class="c"># os.path.sep character</span>
+        <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">sep</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expandvars</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+            <span class="c"># This is a path, check to see if it&#39;s valid</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">source</span><span class="p">):</span>
+                <span class="n">path_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="c"># Otherwise, take the last part of the path and try searching for</span>
+            <span class="c"># it in the resolution order</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+        
+        <span class="c"># Search for the source file in local_path and then library_path</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local_path</span><span class="p">,</span><span class="n">source</span><span class="p">)):</span>
+            <span class="n">path_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local_path</span><span class="p">,</span><span class="n">source</span><span class="p">))</span>
+            <span class="k">continue</span>
+        <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">library_path</span><span class="p">,</span><span class="n">source</span><span class="p">)):</span>
+            <span class="n">path_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">library_path</span><span class="p">,</span><span class="n">source</span><span class="p">))</span>
+            <span class="k">continue</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&#39;Could not find source file </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">source</span><span class="p">)</span>
+            
+    <span class="c"># Compile each of the source files if the object files are not present or</span>
+    <span class="c"># if the modification date of the source file is newer than the object</span>
+    <span class="c"># file&#39;s creation date</span>
+    <span class="n">object_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">src_list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">path_list</span><span class="p">:</span>
+        <span class="n">object_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s">&#39;.&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="s">&#39;o&#39;</span><span class="p">)))</span>
+        
+        <span class="c"># Check to see if this path contains one of the interface functions</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="n">interface_functions</span><span class="p">:</span>
+            <span class="n">src_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="c"># If there are no interface functions specified, then all source files</span>
+        <span class="c"># must be included in the f2py call</span>
+        <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">interface_functions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">src_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+            <span class="k">continue</span>
+            
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">object_path</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">clean</span><span class="p">:</span>
+            <span class="c"># Check to see if the modification date of the source file is</span>
+            <span class="c"># greater than the object file</span>
+            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">object_path</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+                <span class="n">object_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">object_path</span><span class="p">)</span>
+                <span class="k">continue</span>
+        <span class="c"># Compile the source file into the object file</span>
+        <span class="n">command</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s"> </span><span class="si">%s</span><span class="s"> -c </span><span class="si">%s</span><span class="s"> -o </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">FC</span><span class="p">,</span><span class="n">FFLAGS</span><span class="p">,</span><span class="n">path</span><span class="p">,</span><span class="n">object_path</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="n">command</span><span class="p">,</span><span class="n">shell</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span><span class="n">stdout</span><span class="o">=</span><span class="n">temp_file</span><span class="p">)</span>
+        <span class="n">object_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">object_path</span><span class="p">)</span>
+        
+    <span class="c"># Check to see if recompile is needed</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">recompile</span><span class="p">:</span>
+        <span class="n">module_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">,</span><span class="s">&#39;.&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">module_name</span><span class="p">,</span><span class="s">&#39;so&#39;</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">module_path</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">src_list</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">module_path</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">src</span><span class="p">):</span>
+                    <span class="n">recompile</span> <span class="o">=</span> <span class="bp">True</span>
+                    <span class="k">break</span>
+            <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">object_list</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">module_path</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getmtime</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+                    <span class="n">recompile</span> <span class="o">=</span> <span class="bp">True</span>
+                    <span class="k">break</span>  
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">recompile</span> <span class="o">=</span> <span class="bp">True</span>
+
+    <span class="k">if</span> <span class="n">recompile</span><span class="p">:</span>
+        <span class="c"># Wrap the object files into a python module</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&quot;f2py -c&quot;</span>
+        <span class="c"># Add standard compiler flags</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">f2py_command</span><span class="p">,</span><span class="n">f2py_flags</span><span class="p">))</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&quot;--f90flags=&#39;</span><span class="si">%s</span><span class="s">&#39;&quot;</span> <span class="o">%</span> <span class="n">FFLAGS</span><span class="p">))</span>
+        <span class="c"># Add module names</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&#39;-m </span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">module_name</span><span class="p">))</span>
+        <span class="c"># Add source files</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">src_list</span><span class="p">)))</span>
+        <span class="c"># Add object files</span>
+        <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">object_list</span><span class="p">)))</span>
+        <span class="c"># Add interface functions</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">interface_functions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span> <span class="p">(</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&#39;only:&#39;</span><span class="p">)</span> <span class="p">)</span>
+            <span class="k">for</span> <span class="n">interface</span> <span class="ow">in</span> <span class="n">interface_functions</span><span class="p">:</span>
+                <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span> <span class="p">(</span><span class="n">f2py_command</span><span class="p">,</span><span class="n">interface</span><span class="p">)</span> <span class="p">)</span>
+            <span class="n">f2py_command</span> <span class="o">=</span> <span class="s">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span> <span class="p">(</span><span class="n">f2py_command</span><span class="p">,</span><span class="s">&#39; :&#39;</span><span class="p">)</span> <span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">f2py_command</span><span class="p">)</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">call</span><span class="p">(</span><span class="n">f2py_command</span><span class="p">,</span><span class="n">shell</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span><span class="n">stdout</span><span class="o">=</span><span class="n">temp_file</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s">&quot;Module </span><span class="si">%s</span><span class="s"> compiled&quot;</span> <span class="o">%</span> <span class="n">module_name</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s">&quot;Module </span><span class="si">%s</span><span class="s"> failed to compile with code </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">module_name</span><span class="p">,</span><span class="n">status</span><span class="p">))</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">13</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s">&quot;Module </span><span class="si">%s</span><span class="s"> is up to date.&quot;</span> <span class="o">%</span> <span class="n">module_name</span><span class="p">)</span>
+
+    <span class="n">temp_file</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">temp_file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+    <span class="n">temp_file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</div>
+<div class="viewcode-block" id="construct_function_handle"><a class="viewcode-back" href="../../util.html#pyclaw.util.construct_function_handle">[docs]</a><span class="k">def</span> <span class="nf">construct_function_handle</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="n">function_name</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Constructs a function handle from the file at path.</span>
+<span class="sd">    </span>
+<span class="sd">    This function will attempt to construct a function handle from the python</span>
+<span class="sd">    file at path.</span>
+<span class="sd">    </span>
+<span class="sd">    :Input:</span>
+<span class="sd">     - *path* - (string) Path to the file containing the function</span>
+<span class="sd">     - *function_name* - (string) Name of the function defined in the file </span>
+<span class="sd">       that the handle will point to.  Defaults to the same name as the file </span>
+<span class="sd">       without the extension.</span>
+<span class="sd">       </span>
+<span class="sd">    :Output:</span>
+<span class="sd">     - (func) Function handle to the constructed function, None if this has</span>
+<span class="sd">       failed.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c"># Determine the resulting function_name</span>
+    <span class="k">if</span> <span class="n">function_name</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">function_name</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;/&#39;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    
+    <span class="n">full_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">full_path</span><span class="p">):</span>
+        <span class="n">suffix</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;.&#39;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="c"># This is a python file and we just need to read it and map it</span>
+        <span class="k">if</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">[</span><span class="s">&#39;py&#39;</span><span class="p">]:</span>
+            <span class="nb">execfile</span><span class="p">(</span><span class="n">full_path</span><span class="p">,</span><span class="nb">globals</span><span class="p">())</span>
+            <span class="k">return</span> <span class="nb">eval</span><span class="p">(</span><span class="s">&#39;</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="n">function_name</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Invalid file type for function handle.&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Invalid file path </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">path</span><span class="p">)</span>
+
+
+<span class="c">#---------------------------------------------------------</span></div>
+<div class="viewcode-block" id="read_data_line"><a class="viewcode-back" href="../../util.html#pyclaw.util.read_data_line">[docs]</a><span class="k">def</span> <span class="nf">read_data_line</span><span class="p">(</span><span class="n">inputfile</span><span class="p">,</span><span class="n">num_entries</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;float&#39;</span><span class="p">):</span>
+<span class="c">#---------------------------------------------------------</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Read data a single line from an input file</span>
+
+<span class="sd">    Reads one line from an input file and returns an array of values</span>
+
+<span class="sd">    inputfile: a file pointer to an open file object</span>
+<span class="sd">    num_entries: number of entries that should be read, defaults to only 1</span>
+<span class="sd">    type: Type of the values to be read in, they all most be the same type</span>
+
+<span class="sd">    This function will return either a single value or an array of values</span>
+<span class="sd">    depending on if num_entries &gt; 1</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span>  <span class="n">l</span><span class="o">==</span><span class="p">[]:</span>  <span class="c"># skip over blank lines</span>
+        <span class="n">line</span> <span class="o">=</span> <span class="n">inputfile</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+        <span class="n">l</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">num_entries</span><span class="p">,</span><span class="nb">type</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">num_entries</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">):</span>
+        <span class="k">print</span> <span class="s">&#39;Error in read_data_line: num_entries = &#39;</span><span class="p">,</span> <span class="n">num_entries</span>
+        <span class="k">print</span> <span class="s">&#39;  is larger than length of l = &#39;</span><span class="p">,</span><span class="n">l</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_entries</span><span class="p">):</span>
+            <span class="k">exec</span><span class="p">(</span><span class="s">&quot;val[i] = </span><span class="si">%s</span><span class="s">(l[i])&quot;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_entries</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c"># This is a convenience for calling functions    </span>
+            <span class="k">return</span> <span class="n">val</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">val</span>
+    <span class="k">except</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">print</span> <span class="s">&quot;Invalid type for the </span><span class="si">%s</span><span class="s"> value in </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="n">l</span><span class="p">)</span>
+        <span class="k">print</span> <span class="s">&quot;  type = &quot;</span><span class="p">,</span><span class="nb">type</span>
+        <span class="k">return</span> <span class="bp">None</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="k">raise</span>
+
+<span class="c">#----------------------------------------</span></div>
+<div class="viewcode-block" id="convert_fort_double_to_float"><a class="viewcode-back" href="../../util.html#pyclaw.util.convert_fort_double_to_float">[docs]</a><span class="k">def</span> <span class="nf">convert_fort_double_to_float</span><span class="p">(</span><span class="n">number</span><span class="p">):</span>
+<span class="c">#----------------------------------------</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Converts a fortran format double to a float</span>
+
+<span class="sd">    Converts a fortran format double to a python float.</span>
+
+<span class="sd">    number: is a string representation of the double.  Number should </span>
+<span class="sd">    be of the form &quot;1.0d0&quot;</span>
+
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">number</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;d&#39;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">*</span><span class="mi">10</span><span class="o">**</span><span class="nb">float</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+<span class="c">#-----------------------------</span></div>
+<span class="k">def</span> <span class="nf">current_time</span><span class="p">(</span><span class="n">addtz</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+<span class="c">#-----------------------------</span>
+    <span class="c"># determine current time and reformat:</span>
+    <span class="n">time1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">asctime</span><span class="p">()</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="n">time1</span><span class="p">[</span><span class="o">-</span><span class="mi">5</span><span class="p">:]</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="n">time1</span><span class="p">[:</span><span class="o">-</span><span class="mi">14</span><span class="p">]</span>
+    <span class="n">hour</span> <span class="o">=</span> <span class="n">time1</span><span class="p">[</span><span class="o">-</span><span class="mi">13</span><span class="p">:</span><span class="o">-</span><span class="mi">5</span><span class="p">]</span>
+    <span class="n">current_time</span> <span class="o">=</span> <span class="n">day</span> <span class="o">+</span> <span class="n">year</span> <span class="o">+</span> <span class="s">&#39; at &#39;</span> <span class="o">+</span> <span class="n">hour</span>
+    <span class="k">if</span> <span class="n">addtz</span><span class="p">:</span>
+        <span class="n">current_time</span> <span class="o">=</span> <span class="n">current_time</span> <span class="o">+</span> <span class="s">&#39; &#39;</span> <span class="o">+</span> <span class="n">time</span><span class="o">.</span><span class="n">tzname</span><span class="p">[</span><span class="n">time</span><span class="o">.</span><span class="n">daylight</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">current_time</span>
+
+
+<span class="k">def</span> <span class="nf">_method_info_from_argv</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;Command-line -&gt; method call arg processing.</span>
+<span class="sd">    </span>
+<span class="sd">    - positional args:</span>
+<span class="sd">            a b -&gt; method(&#39;a&#39;, &#39;b&#39;)</span>
+<span class="sd">    - intifying args:</span>
+<span class="sd">            a 123 -&gt; method(&#39;a&#39;, 123)</span>
+<span class="sd">    - json loading args:</span>
+<span class="sd">            a &#39;[&quot;pi&quot;, 3.14, null]&#39; -&gt; method(&#39;a&#39;, [&#39;pi&#39;, 3.14, None])</span>
+<span class="sd">    - keyword args:</span>
+<span class="sd">            a foo=bar -&gt; method(&#39;a&#39;, foo=&#39;bar&#39;)</span>
+<span class="sd">    - using more of the above</span>
+<span class="sd">            1234 &#39;extras=[&quot;r2&quot;]&#39;  -&gt; method(1234, extras=[&quot;r2&quot;])</span>
+<span class="sd">    </span>
+<span class="sd">    @param argv {list} Command line arg list. Defaults to `sys.argv`.</span>
+<span class="sd">    @returns (&lt;method-name&gt;, &lt;args&gt;, &lt;kwargs&gt;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">import</span> <span class="nn">json</span>
+    <span class="k">if</span> <span class="n">argv</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">argv</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span>
+
+    <span class="n">method_name</span><span class="p">,</span> <span class="n">arg_strs</span> <span class="o">=</span> <span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">arg_strs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s">&#39;=&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;=&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span> <span class="n">s</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> 
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">if</span> <span class="n">value</span><span class="o">==</span><span class="s">&#39;True&#39;</span><span class="p">:</span> <span class="n">value</span><span class="o">=</span><span class="bp">True</span>
+        <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">==</span><span class="s">&#39;false&#39;</span><span class="p">:</span> <span class="n">value</span><span class="o">=</span><span class="bp">False</span>
+        <span class="k">if</span> <span class="n">key</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">method_name</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span>
+
+<span class="k">def</span> <span class="nf">_info_from_argv</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;Command-line -&gt; method call arg processing.</span>
+<span class="sd">    </span>
+<span class="sd">    - positional args:</span>
+<span class="sd">            a b -&gt; method(&#39;a&#39;, &#39;b&#39;)</span>
+<span class="sd">    - intifying args:</span>
+<span class="sd">            a 123 -&gt; method(&#39;a&#39;, 123)</span>
+<span class="sd">    - json loading args:</span>
+<span class="sd">            a &#39;[&quot;pi&quot;, 3.14, null]&#39; -&gt; method(&#39;a&#39;, [&#39;pi&#39;, 3.14, None])</span>
+<span class="sd">    - keyword args:</span>
+<span class="sd">            a foo=bar -&gt; method(&#39;a&#39;, foo=&#39;bar&#39;)</span>
+<span class="sd">    - using more of the above</span>
+<span class="sd">            1234 &#39;extras=[&quot;r2&quot;]&#39;  -&gt; method(1234, extras=[&quot;r2&quot;])</span>
+<span class="sd">    </span>
+<span class="sd">    @param argv {list} Command line arg list. Defaults to `sys.argv`.</span>
+<span class="sd">    @returns (&lt;method-name&gt;, &lt;args&gt;, &lt;kwargs&gt;)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">import</span> <span class="nn">json</span>
+    <span class="k">if</span> <span class="n">argv</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">argv</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span>
+
+    <span class="n">arg_strs</span> <span class="o">=</span> <span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">arg_strs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s">&#39;=&#39;</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s">&#39;=&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span> <span class="n">s</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> 
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">pass</span>
+        <span class="k">if</span> <span class="n">value</span><span class="o">==</span><span class="s">&#39;True&#39;</span><span class="p">:</span> <span class="n">value</span><span class="o">=</span><span class="bp">True</span>
+        <span class="k">if</span> <span class="n">value</span><span class="o">==</span><span class="s">&#39;False&#39;</span><span class="p">:</span> <span class="n">value</span><span class="o">=</span><span class="bp">False</span>
+        <span class="k">if</span> <span class="n">key</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span>
+
+<span class="k">def</span> <span class="nf">_arguments_str_from_dictionary</span><span class="p">(</span><span class="n">options</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Convert method options passed as a dictionary to a str object</span>
+<span class="sd">    having the form of the method arguments</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">option_string</span> <span class="o">=</span> <span class="s">&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">options</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">option_string</span> <span class="o">+=</span> <span class="n">k</span><span class="o">+</span><span class="s">&quot;=&#39;&quot;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="n">k</span><span class="p">])</span><span class="o">+</span><span class="s">&quot;&#39;,&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">option_string</span> <span class="o">+=</span> <span class="n">k</span><span class="o">+</span><span class="s">&quot;=&quot;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">options</span><span class="p">[</span><span class="n">k</span><span class="p">])</span><span class="o">+</span><span class="s">&quot;,&quot;</span>
+    <span class="n">option_string</span> <span class="o">=</span> <span class="n">option_string</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s">&#39;,&#39;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">option_string</span>
+<span class="c">#-----------------------------</span>
+<div class="viewcode-block" id="FrameCounter"><a class="viewcode-back" href="../../util.html#pyclaw.util.FrameCounter">[docs]</a><span class="k">class</span> <span class="nc">FrameCounter</span><span class="p">:</span>
+<span class="c">#-----------------------------</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Simple frame counter</span>
+
+<span class="sd">    Simple frame counter to keep track of current frame number.  This can</span>
+<span class="sd">    also be used to keep multiple runs frames seperated by having multiple </span>
+<span class="sd">    counters at once.</span>
+
+<span class="sd">    Initializes to 0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__frame</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__frame</span><span class="p">)</span>
+
+<div class="viewcode-block" id="FrameCounter.increment"><a class="viewcode-back" href="../../util.html#pyclaw.util.FrameCounter.increment">[docs]</a>    <span class="k">def</span> <span class="nf">increment</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Increment the counter by one</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__frame</span> <span class="o">+=</span> <span class="mi">1</span></div>
+<div class="viewcode-block" id="FrameCounter.set_counter"><a class="viewcode-back" href="../../util.html#pyclaw.util.FrameCounter.set_counter">[docs]</a>    <span class="k">def</span> <span class="nf">set_counter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">new_frame_num</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Set the counter to new_frame_num</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__frame</span> <span class="o">=</span> <span class="n">new_frame_num</span></div>
+<div class="viewcode-block" id="FrameCounter.get_counter"><a class="viewcode-back" href="../../util.html#pyclaw.util.FrameCounter.get_counter">[docs]</a>    <span class="k">def</span> <span class="nf">get_counter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Get the current frame number</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__frame</span></div>
+<div class="viewcode-block" id="FrameCounter.reset_counter"><a class="viewcode-back" href="../../util.html#pyclaw.util.FrameCounter.reset_counter">[docs]</a>    <span class="k">def</span> <span class="nf">reset_counter</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Reset the counter to 0</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__frame</span> <span class="o">=</span> <span class="mi">0</span>
+</pre></div></div></div>
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.1.3.
+    </div>
+  </body>
+</html>

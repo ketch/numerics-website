@@ -1,0 +1,737 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>pyclaw.geometry &mdash; PyClaw 1.0 documentation</title>
+    
+    <link rel="stylesheet" href="../../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../../about.html" />
+    <link rel="top" title="PyClaw 1.0 documentation" href="../../index.html" />
+    <link rel="up" title="Module code" href="../index.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+<li><a href="../../index.html">Contents </a>|</li>
+<li><a href="../../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="../index.html" accesskey="U">Module code</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <h1>Source code for pyclaw.geometry</h1><div class="highlight"><pre>
+<span class="c">#!/usr/bin/env python</span>
+<span class="c"># encoding: utf-8</span>
+<span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">Module containing all Pyclaw solution objects</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="kn">as</span> <span class="nn">np</span>
+
+<span class="c"># ============================================================================</span>
+<span class="c">#  Default function definitions</span>
+<span class="c"># ============================================================================</span>
+
+<span class="c"># Default mapc2p function</span>
+<span class="k">def</span> <span class="nf">default_mapc2p</span><span class="p">(</span><span class="n">patch</span><span class="p">,</span><span class="n">x</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Returns the physical coordinate of the point x</span>
+<span class="sd">    </span>
+<span class="sd">    This is the stub function which simply returns the identity</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">x</span>
+
+
+<div class="viewcode-block" id="Grid"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid">[docs]</a><span class="k">class</span> <span class="nc">Grid</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Basic representation of a single grid in Pyclaw</span>
+<span class="sd">    </span>
+<span class="sd">    :Dimension information:</span>
+<span class="sd">    </span>
+<span class="sd">        Each dimension has an associated name with it that can be accessed via</span>
+<span class="sd">        that name such as ``grid.x.num_cells`` which would access the x dimension&#39;s</span>
+<span class="sd">        number of cells.</span>
+<span class="sd">    </span>
+<span class="sd">    :Properties:</span>
+
+<span class="sd">        If the requested property has multiple values, a list will be returned</span>
+<span class="sd">        with the corresponding property belonging to the dimensions in order.</span>
+<span class="sd">         </span>
+<span class="sd">    :Initialization:</span>
+<span class="sd">    </span>
+<span class="sd">        Input:</span>
+<span class="sd">         - *dimensions* - (list of :class:`Dimension`) Dimensions that are to </span>
+<span class="sd">           be associated with this grid</span>
+<span class="sd">            </span>
+<span class="sd">        Output:</span>
+<span class="sd">         - (:class:`grid`) Initialized grid object</span>
+
+<span class="sd">    A PyClaw grid is usually constructed from a tuple of PyClaw Dimension objects:</span>
+
+<span class="sd">	&gt;&gt;&gt; from clawpack.pyclaw.geometry import Dimension, Grid      </span>
+<span class="sd">	&gt;&gt;&gt; x = Dimension(&#39;x&#39;,0.,1.,10)</span>
+<span class="sd">        &gt;&gt;&gt; y = Dimension(&#39;y&#39;,-1.,1.,25)</span>
+<span class="sd">        &gt;&gt;&gt; grid = Grid((x,y))</span>
+<span class="sd">        &gt;&gt;&gt; print grid</span>
+<span class="sd">        Dimension x:  (num_cells,delta,[lower,upper]) = (10,0.1,[0.0,1.0])</span>
+<span class="sd">        Dimension y:  (num_cells,delta,[lower,upper]) = (25,0.08,[-1.0,1.0])</span>
+<span class="sd">        &gt;&gt;&gt; grid.num_dim</span>
+<span class="sd">        2</span>
+<span class="sd">        &gt;&gt;&gt; grid.num_cells</span>
+<span class="sd">        [10, 25]</span>
+<span class="sd">        &gt;&gt;&gt; grid.lower</span>
+<span class="sd">        [0.0, -1.0]</span>
+<span class="sd">        &gt;&gt;&gt; grid.delta</span>
+<span class="sd">        [0.1, 0.08]</span>
+
+<span class="sd">    A grid can be extended to higher dimensions using the add_dimension() method:</span>
+
+<span class="sd">        &gt;&gt;&gt; z=Dimension(&#39;z&#39;,-2.0,2.0,21)</span>
+<span class="sd">        &gt;&gt;&gt; grid.add_dimension(z)</span>
+<span class="sd">        &gt;&gt;&gt; grid.num_dim</span>
+<span class="sd">        3</span>
+<span class="sd">        &gt;&gt;&gt; grid.num_cells</span>
+<span class="sd">        [10, 25, 21]</span>
+<span class="sd">        &gt;&gt;&gt; grid.c_edges[0][0,0,0]</span>
+<span class="sd">        0.0</span>
+<span class="sd">        &gt;&gt;&gt; grid.c_edges[1][0,0,0]</span>
+<span class="sd">        -1.0</span>
+<span class="sd">        &gt;&gt;&gt; grid.c_edges[2][0,0,0]</span>
+<span class="sd">        -2.0</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c"># ========== Property Definitions ========================================</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.num_dim"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.num_dim">[docs]</a>    <span class="k">def</span> <span class="nf">num_dim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of dimensions&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.dimensions"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.dimensions">[docs]</a>    <span class="k">def</span> <span class="nf">dimensions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of :class:`Dimension` objects defining the </span>
+<span class="sd">                grid&#39;s extent and resolution&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">]</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.num_cells"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.num_cells">[docs]</a>    <span class="k">def</span> <span class="nf">num_cells</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> 
+        <span class="sd">r&quot;&quot;&quot;(list) - List of the number of cells in each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;num_cells&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.lower"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.lower">[docs]</a>    <span class="k">def</span> <span class="nf">lower</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - Lower coordinate extents of each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;lower&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.upper"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.upper">[docs]</a>    <span class="k">def</span> <span class="nf">upper</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - Upper coordinate extends of each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;upper&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.delta"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.delta">[docs]</a>    <span class="k">def</span> <span class="nf">delta</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of computational cell widths&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;delta&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.units"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.units">[docs]</a>    <span class="k">def</span> <span class="nf">units</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of dimension units&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;units&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.centers">[docs]</a>    <span class="k">def</span> <span class="nf">centers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of center coordinate arrays&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;centers&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.edges">[docs]</a>    <span class="k">def</span> <span class="nf">edges</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="s">&quot;List of edge coordinate arrays&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;edges&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.p_centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.p_centers">[docs]</a>    <span class="k">def</span> <span class="nf">p_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list of ndarray(...)) - List containing the arrays locating</span>
+<span class="sd">                  the physical locations of cell centers, see </span>
+<span class="sd">                  :meth:`compute_p_centers` for more info.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">compute_p_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_centers</span></div>
+    <span class="n">_p_centers</span> <span class="o">=</span> <span class="bp">None</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.p_edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.p_edges">[docs]</a>    <span class="k">def</span> <span class="nf">p_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list of ndarray(...)) - List containing the arrays locating</span>
+<span class="sd">                  the physical locations of cell edges, see </span>
+<span class="sd">                  :meth:`compute_p_edges` for more info.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">compute_p_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_edges</span></div>
+    <span class="n">_p_edges</span> <span class="o">=</span> <span class="bp">None</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.c_centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.c_centers">[docs]</a>    <span class="k">def</span> <span class="nf">c_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list of ndarray(...)) - List containing the arrays locating</span>
+<span class="sd">                  the computational locations of cell centers, see </span>
+<span class="sd">                  :meth:`compute_c_centers` for more info.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">compute_c_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span></div>
+    <span class="n">_c_centers</span> <span class="o">=</span> <span class="bp">None</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Grid.c_edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.c_edges">[docs]</a>    <span class="k">def</span> <span class="nf">c_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list of ndarray(...)) - List containing the arrays locating</span>
+<span class="sd">                  the computational locations of cell edges, see </span>
+<span class="sd">                  :meth:`compute_c_edges` for more info.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">compute_c_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span></div>
+    <span class="n">_c_edges</span> <span class="o">=</span> <span class="bp">None</span>
+
+       
+    
+    <span class="c"># ========== Class Methods ===============================================</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimensions</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Instantiate a Grid object</span>
+<span class="sd">        </span>
+<span class="sd">        See :class:`Grid` for more info.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="c"># ========== Attribute Definitions ===================================</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mapc2p</span> <span class="o">=</span> <span class="n">default_mapc2p</span>
+        <span class="sd">r&quot;&quot;&quot;(func) - Coordinate mapping function&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gauges</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of gauges&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gauge_files</span>     <span class="o">=</span> <span class="p">[]</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of files to write gauge values to&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gauge_path</span> <span class="o">=</span> <span class="s">&#39;./_output/_gauges/&#39;</span>
+        <span class="sd">r&quot;&quot;&quot;(string) - Full path to output directory for gauges&quot;&quot;&quot;</span>
+        <span class="c"># Dimension parsing</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dimensions</span><span class="p">,</span><span class="n">Dimension</span><span class="p">):</span>
+            <span class="n">dimensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">dimensions</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">dimensions</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">add_dimension</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">(</span><span class="n">Grid</span><span class="p">,</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">__init__</span><span class="p">()</span>
+    
+    
+    <span class="k">def</span> <span class="nf">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+	<span class="n">output</span> <span class="o">=</span> <span class="s">&#39;&#39;</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dim</span><span class="p">))</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">output</span>
+    
+    
+    <span class="c"># ========== Dimension Manipulation ======================================</span>
+<div class="viewcode-block" id="Grid.add_dimension"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.add_dimension">[docs]</a>    <span class="k">def</span> <span class="nf">add_dimension</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimension</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Add the specified dimension to this patch</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *dimension* - (:class:`Dimension`) Dimension to be added</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c"># Add dimension to name list and as an attribute</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dimension</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimension</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">dimension</span><span class="p">)</span>
+        
+        </div>
+<div class="viewcode-block" id="Grid.get_dim_attribute"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.get_dim_attribute">[docs]</a>    <span class="k">def</span> <span class="nf">get_dim_attribute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">attr</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Returns a tuple of all dimensions&#39; attribute attr</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">name</span><span class="p">),</span><span class="n">attr</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">]</span>
+    
+    
+    <span class="c"># ========== Copy functionality ==========================================</span></div>
+    <span class="k">def</span> <span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        
+    <span class="c"># ========== Grid Operations =============================================</span>
+<div class="viewcode-block" id="Grid.compute_p_centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.compute_p_centers">[docs]</a>    <span class="k">def</span> <span class="nf">compute_p_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">recompute</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;Calculates the :attr:`p_centers` array, which contains the physical</span>
+<span class="sd">        coordinates of the cell centers when a mapping is used.</span>
+
+<span class="sd">        grid._p_centers is a list of numpy arrays.  Each array has shape equal</span>
+<span class="sd">        to the shape of the grid; the number of arrays is equal to the </span>
+<span class="sd">        dimension of the embedding space for the mapping.</span>
+<span class="sd">        </span>
+<span class="sd">        This array is computed only when requested and then stored for later </span>
+<span class="sd">        use unless the recompute flag is set to True (you may want to do this</span>
+<span class="sd">        for time-dependent mappings).</span>
+<span class="sd">        </span>
+<span class="sd">        Access the resulting physical coordinate array via the corresponding</span>
+<span class="sd">        dimensions or via the computational grid properties :attr:`p_centers`.</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *recompute* - (bool) Whether to force a recompute of the arrays</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="k">if</span> <span class="n">recompute</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_p_centers</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">):</span>
+            <span class="c"># Initialize array</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_p_centers</span> <span class="o">=</span> <span class="p">[</span><span class="bp">None</span><span class="p">]</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span>
+
+            <span class="c"># Special case</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_p_centers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapc2p</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">centers</span><span class="p">)</span>
+            <span class="c"># Higer dimensional calculate center arrays</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">)</span>
+                <span class="n">array_list</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">center_array</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;centers&#39;</span><span class="p">)):</span>
+                    <span class="c">#We could just use indices directly and deal with</span>
+                    <span class="c">#numpy arrays instead of lists of numpy arrays</span>
+                    <span class="n">array_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">center_array</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="o">...</span><span class="p">]])</span>
+            
+                <span class="bp">self</span><span class="o">.</span><span class="n">_p_centers</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapc2p</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">array_list</span><span class="p">)</span>
+ 
+</div>
+<div class="viewcode-block" id="Grid.compute_p_edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.compute_p_edges">[docs]</a>    <span class="k">def</span> <span class="nf">compute_p_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">recompute</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;Calculates the :attr:`p_edges` array</span>
+<span class="sd">        </span>
+<span class="sd">        This array is computed only when requested and then stored for later </span>
+<span class="sd">        use unless the recompute flag is set to True (you may want to do this</span>
+<span class="sd">        for time dependent mappings).</span>
+<span class="sd">        </span>
+<span class="sd">        Access the resulting physical coordinate array via the corresponding</span>
+<span class="sd">        dimensions or via the computational grid properties :attr:`p_edges`.</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *recompute* - (bool) Whether to force a recompute of the arrays</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="k">if</span> <span class="n">recompute</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_p_edges</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">):</span>
+            <span class="c"># Initialize array</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_p_edges</span> <span class="o">=</span> <span class="p">[</span><span class="bp">None</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">)]</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>        
+                <span class="bp">self</span><span class="o">.</span><span class="n">_p_edges</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapc2p</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">([</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">])</span>
+                <span class="n">array_list</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">edge_array</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;edges&#39;</span><span class="p">)):</span>
+                    <span class="c">#We could just use indices directly and deal with</span>
+                    <span class="c">#numpy arrays instead of lists of numpy arrays</span>
+                    <span class="n">array_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">edge_array</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="o">...</span><span class="p">]])</span>
+            
+                <span class="bp">self</span><span class="o">.</span><span class="n">_p_edges</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mapc2p</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">array_list</span><span class="p">)</span>
+            
+</div>
+<div class="viewcode-block" id="Grid.compute_c_centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.compute_c_centers">[docs]</a>    <span class="k">def</span> <span class="nf">compute_c_centers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">recompute</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Calculate the :attr:`c_centers` array</span>
+<span class="sd">        </span>
+<span class="sd">        This array is computed only when requested and then stored for later</span>
+<span class="sd">        use unless the recompute flag is set to True.</span>
+<span class="sd">        </span>
+<span class="sd">        Access the resulting computational coodinate array via the</span>
+<span class="sd">        corresponding dimensions or via the computational grid properties</span>
+<span class="sd">        :attr:`c_centers`.</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *recompute* - (bool) Whether to force a recompute of the arrays</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="k">if</span> <span class="n">recompute</span> <span class="ow">or</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span> <span class="o">=</span> <span class="p">[</span><span class="bp">None</span><span class="p">]</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span>
+            
+            <span class="c"># For one dimension, the center and edge arrays are equivalent</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">centers</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">center_array</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;centers&#39;</span><span class="p">)):</span>
+                    <span class="c">#We could just use indices directly and deal with</span>
+                    <span class="c">#numpy arrays instead of lists of numpy arrays</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_c_centers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">center_array</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="o">...</span><span class="p">]])</span>
+</div>
+<div class="viewcode-block" id="Grid.compute_c_edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.compute_c_edges">[docs]</a>    <span class="k">def</span> <span class="nf">compute_c_edges</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">recompute</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Calculate the :attr:`c_edges` array</span>
+<span class="sd">        </span>
+<span class="sd">        This array is computed only when requested and then stored for later</span>
+<span class="sd">        use unless the recompute flag is set to True.</span>
+<span class="sd">        </span>
+<span class="sd">        Access the resulting computational coodinate array via the</span>
+<span class="sd">        corresponding dimensions or via the computational grid properties</span>
+<span class="sd">        :attr:`c_edges`.</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *recompute* - (bool) Whether to force a recompute of the arrays</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">recompute</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span> <span class="o">=</span> <span class="p">[</span><span class="bp">None</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">)]</span>
+            
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">edges</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">([</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">])</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">edge_array</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;edges&#39;</span><span class="p">)):</span>
+                    <span class="c">#We could just use indices directly and deal with</span>
+                    <span class="c">#numpy arrays instead of lists of numpy arrays</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_c_edges</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">edge_array</span><span class="p">[</span><span class="n">index</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="o">...</span><span class="p">]])</span>
+            
+
+    <span class="c"># ========================================================================</span>
+    <span class="c">#  Gauges</span>
+    <span class="c"># ========================================================================</span></div>
+<div class="viewcode-block" id="Grid.add_gauges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Grid.add_gauges">[docs]</a>    <span class="k">def</span> <span class="nf">add_gauges</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">gauge_coords</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Determine the cell indices of each gauge and make a list of all gauges</span>
+<span class="sd">        with their cell indices.  </span>
+<span class="sd">        </span>
+<span class="sd">        For PetClaw, first check whether each gauge is in the part of the grid</span>
+<span class="sd">        corresponding to this grid.</span>
+
+<span class="sd">        THIS SHOULD BE MOVED TO GRID</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">import</span> <span class="nn">os</span>
+        <span class="kn">from</span> <span class="nn">numpy</span> <span class="kn">import</span> <span class="n">floor</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gauge_path</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gauge_path</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">print</span> <span class="s">&quot;gauge directory already exists, ignoring&quot;</span>
+        
+        <span class="k">for</span> <span class="n">gauge</span> <span class="ow">in</span> <span class="n">gauge_coords</span><span class="p">:</span> 
+            <span class="c"># Determine gauge locations in units of mesh spacing</span>
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">&lt;=</span><span class="n">gauge</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">&lt;</span><span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">)):</span>
+                <span class="c"># Set indices relative to this grid</span>
+                <span class="n">gauge_index</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">floor</span><span class="p">(</span><span class="n">gauge</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">/</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span><span class="p">[</span><span class="n">n</span><span class="p">]))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">)]</span>
+                <span class="n">gauge_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gauge_path</span><span class="o">+</span><span class="s">&#39;gauge&#39;</span><span class="o">+</span><span class="s">&#39;_&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">coord</span><span class="p">)</span> <span class="k">for</span> <span class="n">coord</span> <span class="ow">in</span> <span class="n">gauge</span><span class="p">)</span><span class="o">+</span><span class="s">&#39;.txt&#39;</span>
+
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">gauge_path</span><span class="p">):</span> 
+                    <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">gauge_path</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">gauges</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gauge_index</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">gauge_files</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">gauge_path</span><span class="p">,</span><span class="s">&#39;a&#39;</span><span class="p">))</span>
+
+   
+
+
+<span class="c"># ============================================================================</span>
+<span class="c">#  Dimension Object</span>
+<span class="c"># ============================================================================</span></div></div>
+<div class="viewcode-block" id="Dimension"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Dimension">[docs]</a><span class="k">class</span> <span class="nc">Dimension</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Basic class representing a dimension of a Patch object</span>
+<span class="sd">    </span>
+<span class="sd">    :Initialization:</span>
+<span class="sd">    </span>
+<span class="sd">    Input:</span>
+<span class="sd">     - *name* - (string) string Name of dimension</span>
+<span class="sd">     - *lower* - (float) Lower extent of dimension</span>
+<span class="sd">     - *upper* - (float) Upper extent of dimension</span>
+<span class="sd">     - *n* - (int) Number of cells</span>
+<span class="sd">     - *units* - (string) Type of units, used for informational purposes only</span>
+<span class="sd">       </span>
+<span class="sd">    Output:</span>
+<span class="sd">     - (:class:`Dimension`) - Initialized Dimension object</span>
+
+<span class="sd">    Example:</span>
+
+<span class="sd">    &gt;&gt;&gt; from clawpack.pyclaw.geometry import Dimension</span>
+<span class="sd">    &gt;&gt;&gt; x = Dimension(&#39;x&#39;,0.,1.,100)</span>
+<span class="sd">    &gt;&gt;&gt; print x</span>
+<span class="sd">    Dimension x:  (num_cells,delta,[lower,upper]) = (100,0.01,[0.0,1.0])</span>
+<span class="sd">    &gt;&gt;&gt; x.name</span>
+<span class="sd">    &#39;x&#39;</span>
+<span class="sd">    &gt;&gt;&gt; x.num_cells</span>
+<span class="sd">    100</span>
+<span class="sd">    &gt;&gt;&gt; x.delta</span>
+<span class="sd">    0.01</span>
+<span class="sd">    &gt;&gt;&gt; x.edges[0]</span>
+<span class="sd">    0.0</span>
+<span class="sd">    &gt;&gt;&gt; x.edges[1]</span>
+<span class="sd">    0.01</span>
+<span class="sd">    &gt;&gt;&gt; x.edges[-1]</span>
+<span class="sd">    1.0</span>
+<span class="sd">    &gt;&gt;&gt; x.centers[-1]</span>
+<span class="sd">    0.995</span>
+<span class="sd">    &gt;&gt;&gt; len(x.centers)</span>
+<span class="sd">    100</span>
+<span class="sd">    &gt;&gt;&gt; len(x.edges)</span>
+<span class="sd">    101</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="c"># ========== Property Definitions ========================================</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Dimension.delta"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Dimension.delta">[docs]</a>    <span class="k">def</span> <span class="nf">delta</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(float) - Size of an individual, computational cell&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Dimension.edges"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Dimension.edges">[docs]</a>    <span class="k">def</span> <span class="nf">edges</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(ndarrary(:)) - Location of all cell edge coordinates</span>
+<span class="sd">        for this dimension&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_edges</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_edges</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>   
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_edges</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lower</span> <span class="o">+</span> <span class="n">i</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_edges</span></div>
+    <span class="n">_edges</span> <span class="o">=</span> <span class="bp">None</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Dimension.centers"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Dimension.centers">[docs]</a>    <span class="k">def</span> <span class="nf">centers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(ndarrary(:)) - Location of all cell center coordinates</span>
+<span class="sd">        for this dimension&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_centers</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_centers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_centers</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lower</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mf">0.5</span><span class="p">)</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_centers</span></div>
+    <span class="n">_centers</span> <span class="o">=</span> <span class="bp">None</span>
+    
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kargs</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Creates a Dimension object</span>
+<span class="sd">        </span>
+<span class="sd">        See :class:`Dimension` for full documentation</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="c"># ========== Class Data Attributes ===================================</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s">&#39;x&#39;</span>
+        <span class="sd">r&quot;&quot;&quot;(string) Name of this coordinate dimension (e.g. &#39;x&#39;)&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of cells in this dimension :attr:`units`&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lower</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="sd">r&quot;&quot;&quot;(float) - Lower computational dimension extent&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">upper</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="sd">r&quot;&quot;&quot;(float) - Upper computational dimension extent&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="sd">r&quot;&quot;&quot;(string) Corresponding physical units of this dimension (e.g. </span>
+<span class="sd">        &#39;m/s&#39;), ``default = None``&quot;&quot;&quot;</span>
+        
+        <span class="c"># Parse args</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="nb">float</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lower</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">upper</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="nb">basestring</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lower</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">upper</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Invalid initializer for Dimension.&quot;</span><span class="p">)</span>
+        
+        <span class="k">for</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="n">kargs</span><span class="o">.</span><span class="n">iteritems</span><span class="p">():</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="s">&quot;Dimension </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">:</span>
+            <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot; (</span><span class="si">%s</span><span class="s">)&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;:  (num_cells,delta,[lower,upper]) = (</span><span class="si">%s</span><span class="s">,</span><span class="si">%s</span><span class="s">,[</span><span class="si">%s</span><span class="s">,</span><span class="si">%s</span><span class="s">])&quot;</span> \
+            <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_cells</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">delta</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">upper</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">output</span>
+        
+
+<span class="c"># ============================================================================</span>
+<span class="c">#  Pyclaw Patch object definition</span>
+<span class="c"># ============================================================================</span></div>
+<div class="viewcode-block" id="Patch"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch">[docs]</a><span class="k">class</span> <span class="nc">Patch</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    :Global Patch information:</span>
+<span class="sd">    </span>
+<span class="sd">        Each patch has a value for :attr:`level` and :attr:`patch_index`.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c"># Global properties</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.num_cells_global"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.num_cells_global">[docs]</a>    <span class="k">def</span> <span class="nf">num_cells_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span> 
+        <span class="sd">r&quot;&quot;&quot;(list) - List of the number of cells in each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;num_cells&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.lower_global"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.lower_global">[docs]</a>    <span class="k">def</span> <span class="nf">lower_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - Lower coordinate extents of each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;lower&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.upper_global"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.upper_global">[docs]</a>    <span class="k">def</span> <span class="nf">upper_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - Upper coordinate extends of each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;upper&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.num_dim"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.num_dim">[docs]</a>    <span class="k">def</span> <span class="nf">num_dim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of dimensions&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.dimensions"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.dimensions">[docs]</a>    <span class="k">def</span> <span class="nf">dimensions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of :class:`Dimension` objects defining the </span>
+<span class="sd">                grid&#39;s extent and resolution&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">]</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.delta"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.delta">[docs]</a>    <span class="k">def</span> <span class="nf">delta</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of computational cell widths&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_dim_attribute</span><span class="p">(</span><span class="s">&#39;delta&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Patch.name"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.name">[docs]</a>    <span class="k">def</span> <span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - List of names of each dimension&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span>
+</div>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimensions</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">level</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - AMR level this patch belongs to, ``default = 1``&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">patch_index</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Patch number of current patch, ``default = 0``&quot;&quot;&quot;</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dimensions</span><span class="p">,</span><span class="n">Dimension</span><span class="p">):</span>
+            <span class="n">dimensions</span> <span class="o">=</span> <span class="p">[</span><span class="n">dimensions</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">dimensions</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">add_dimension</span><span class="p">(</span><span class="n">dim</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="p">(</span><span class="n">dimensions</span><span class="p">)</span>
+
+        <span class="nb">super</span><span class="p">(</span><span class="n">Patch</span><span class="p">,</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">__init__</span><span class="p">()</span>
+
+<div class="viewcode-block" id="Patch.add_dimension"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.add_dimension">[docs]</a>    <span class="k">def</span> <span class="nf">add_dimension</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimension</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Add the specified dimension to this patch</span>
+<span class="sd">        </span>
+<span class="sd">        :Input:</span>
+<span class="sd">         - *dimension* - (:class:`Dimension`) Dimension to be added</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="c"># Add dimension to name list and as an attribute</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">dimension</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dimension</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">dimension</span><span class="p">)</span>
+  </div>
+<div class="viewcode-block" id="Patch.get_dim_attribute"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Patch.get_dim_attribute">[docs]</a>    <span class="k">def</span> <span class="nf">get_dim_attribute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">attr</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Returns a tuple of all dimensions&#39; attribute attr</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">name</span><span class="p">),</span><span class="n">attr</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">]</span></div>
+    <span class="k">def</span> <span class="nf">__deepcopy__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">memo</span><span class="o">=</span><span class="p">{}):</span>
+        <span class="kn">import</span> <span class="nn">copy</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">))</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dimensions</span><span class="p">))</span>
+        
+        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="p">(</span><span class="s">&#39;level&#39;</span><span class="p">,</span><span class="s">&#39;patch_index&#39;</span><span class="p">):</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="n">attr</span><span class="p">,</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">attr</span><span class="p">)))</span>
+        
+        <span class="k">return</span> <span class="n">result</span>
+        
+    <span class="k">def</span> <span class="nf">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="s">&quot;Patch </span><span class="si">%s</span><span class="s">:</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch_index</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dim</span><span class="p">))</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dimensions</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">output</span>
+    
+<span class="c"># ============================================================================</span>
+<span class="c">#  Pyclaw Domain object definition</span>
+<span class="c"># ============================================================================</span></div>
+<div class="viewcode-block" id="Domain"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Domain">[docs]</a><span class="k">class</span> <span class="nc">Domain</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    A Domain is a list of Patches.</span>
+<span class="sd">    </span>
+<span class="sd">    A Domain may be initialized in the following ways:</span>
+
+<span class="sd">        1. Using 3 arguments, which are in order</span>
+<span class="sd">            - A list of the lower boundaries in each dimension</span>
+<span class="sd">            - A list of the upper boundaries in each dimension</span>
+<span class="sd">            - A list of the number of cells to be used in each dimension</span>
+
+<span class="sd">        2. Using a single argument, which is</span>
+<span class="sd">            - A list of dimensions; or</span>
+<span class="sd">            - A list of patches.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Domain.num_dim"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Domain.num_dim">[docs]</a>    <span class="k">def</span> <span class="nf">num_dim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - :attr:`Patch.num_dim` of base patch&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_base_patch_attribute</span><span class="p">(</span><span class="s">&#39;num_dim&#39;</span><span class="p">)</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Domain.patch"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Domain.patch">[docs]</a>    <span class="k">def</span> <span class="nf">patch</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(:class:`Patch`) - First patch is returned&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span></div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="Domain.grid"><a class="viewcode-back" href="../../geometry.html#pyclaw.geometry.Domain.grid">[docs]</a>    <span class="k">def</span> <span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(list) - :attr:`Patch.grid` of base patch&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_base_patch_attribute</span><span class="p">(</span><span class="s">&#39;grid&#39;</span><span class="p">)</span>
+ </div>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="o">*</span><span class="n">arg</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">arg</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">1</span><span class="p">:</span>
+            <span class="n">lower</span> <span class="o">=</span> <span class="n">arg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">upper</span> <span class="o">=</span> <span class="n">arg</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">n</span>     <span class="o">=</span> <span class="n">arg</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">dims</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">low</span><span class="p">,</span><span class="n">up</span><span class="p">,</span><span class="n">nn</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span><span class="n">upper</span><span class="p">,</span><span class="n">n</span><span class="p">):</span>
+                <span class="n">dims</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Dimension</span><span class="p">(</span><span class="n">low</span><span class="p">,</span><span class="n">up</span><span class="p">,</span><span class="n">nn</span><span class="p">))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patches</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">dims</span><span class="p">)]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">geom</span> <span class="o">=</span> <span class="n">arg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="nb">tuple</span><span class="p">):</span>
+                <span class="n">geom</span> <span class="o">=</span> <span class="p">[</span><span class="n">geom</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">Patch</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">patches</span> <span class="o">=</span> <span class="n">geom</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">Dimension</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">patches</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">geom</span><span class="p">)]</span>
+
+    <span class="k">def</span> <span class="nf">_get_base_patch_attribute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Return base patch attribute name</span>
+<span class="sd">        </span>
+<span class="sd">        :Output:</span>
+<span class="sd">         - (id) - Value of attribute from ``self.patches[0]``</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="n">name</span><span class="p">)</span>
+ 
+
+    <span class="k">def</span> <span class="nf">__deepcopy__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">memo</span><span class="o">=</span><span class="p">{}):</span>
+        <span class="kn">import</span> <span class="nn">copy</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patches</span><span class="p">))</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patches</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="n">result</span>
+</div>
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="kn">import</span> <span class="nn">doctest</span>
+    <span class="n">doctest</span><span class="o">.</span><span class="n">testmod</span><span class="p">()</span>
+</pre></div>
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.1.3.
+    </div>
+  </body>
+</html>
