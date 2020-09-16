@@ -92,7 +92,7 @@ spec:
         paths:
           - backend:
               serviceName: ${CI_ENVIRONMENT_SLUG}-svc
-              servicePort: 8787
+              servicePort: 80
             path: "/"
   tls:
     - hosts:
