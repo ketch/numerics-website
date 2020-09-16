@@ -97,4 +97,4 @@ spec:
   tls:
     - hosts:
         - ${CI_ENVIRONMENT_URL}
-      secretName: kaust-crt
+      secretName: kcp-crt
