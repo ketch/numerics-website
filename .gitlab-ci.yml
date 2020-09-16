@@ -1,0 +1,4 @@
+---
+include:
+  - project: 'tirc-infrastructure/helper'
+    file: '/templates/kube.ci.yml'
