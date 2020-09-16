@@ -1,6 +1,4 @@
 ---
-variables:
-  CI_ENVIRONMENT_URL: numerics.kcp.kaust.edu.sa
 include:
   - project: 'tirc-infrastructure/helper'
     file: '/templates/kube.ci.yml'
