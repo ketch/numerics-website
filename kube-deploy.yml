@@ -98,3 +98,4 @@ spec:
     - hosts:
         - ${CI_ENVIRONMENT_URL}
       secretName: kcp-crt
+      
