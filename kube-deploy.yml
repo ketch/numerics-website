@@ -5,7 +5,6 @@ metadata:
   annotations:
     app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
     app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
-    field.cattle.io/projectId": "p-6jxr8"
   labels:
     app: ${CI_ENVIRONMENT_SLUG}
   name: ${CI_ENVIRONMENT_SLUG}-server
@@ -26,7 +25,6 @@ spec:
       annotations:
         app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
         app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
-        field.cattle.io/projectId": "p-6jxr8"
       creationTimestamp: null
       labels:
         app: ${CI_ENVIRONMENT_SLUG}
@@ -60,7 +58,6 @@ metadata:
   annotations:
     app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
     app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
-    field.cattle.io/projectId": "p-6jxr8"
   labels:
     app: ${CI_ENVIRONMENT_SLUG}
   name: ${CI_ENVIRONMENT_SLUG}-svc
@@ -81,7 +78,6 @@ metadata:
     kubernetes.io/ingress.class: nginx
     app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
     app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
-    field.cattle.io/projectId": "p-6jxr8"
   labels:
     app: ${CI_ENVIRONMENT_SLUG}
   name: ${CI_ENVIRONMENT_SLUG}-ing
