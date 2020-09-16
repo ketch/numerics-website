@@ -1,0 +1,100 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
+    app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
+    field.cattle.io/projectId": "p-6jxr8"
+  labels:
+    app: ${CI_ENVIRONMENT_SLUG}
+  name: ${CI_ENVIRONMENT_SLUG}-server
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: ${CI_ENVIRONMENT_SLUG}
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
+        app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
+        field.cattle.io/projectId": "p-6jxr8"
+      creationTimestamp: null
+      labels:
+        app: ${CI_ENVIRONMENT_SLUG}
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - image: ${KCR_URL}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}
+          imagePullPolicy: Always
+          name: ${CI_ENVIRONMENT_SLUG}-server
+          resources: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {}
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          stdin: true
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          tty: true
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
+    app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
+    field.cattle.io/projectId": "p-6jxr8"
+  labels:
+    app: ${CI_ENVIRONMENT_SLUG}
+  name: ${CI_ENVIRONMENT_SLUG}-svc
+spec:
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: ${CI_ENVIRONMENT_SLUG}
+  sessionAffinity: None
+  type: ClusterIP
+---
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    app.gitlab.com/app: ${CI_PROJECT_PATH_SLUG}
+    app.gitlab.com/env: ${CI_ENVIRONMENT_SLUG}
+    field.cattle.io/projectId": "p-6jxr8"
+  labels:
+    app: ${CI_ENVIRONMENT_SLUG}
+  name: ${CI_ENVIRONMENT_SLUG}-ing
+spec:
+  rules:
+    - host: ${CI_ENVIRONMENT_URL}
+      http:
+        paths:
+          - backend:
+              serviceName: ${CI_ENVIRONMENT_SLUG}-svc
+              servicePort: 8787
+            path: "/"
+  tls:
+    - hosts:
+        - ${CI_ENVIRONMENT_URL}
+      secretName: kaust-crt
