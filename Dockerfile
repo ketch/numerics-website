@@ -9,7 +9,6 @@ ENV APACHE_LOG_DIR /var/log/apache2
 ENV APACHE_RUN_DIR /var/run/apache2
 
 ADD ./www /var/www
-WORKDIR /var/www
 ENV APACHE_PID_FILE /var/run/apache2.pid
 ENTRYPOINT ["/usr/sbin/apache2ctl"]
 CMD ["-D", "FOREGROUND"]
