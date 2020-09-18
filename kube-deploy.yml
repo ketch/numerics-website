@@ -36,9 +36,9 @@ spec:
           imagePullPolicy: Always
           name: ${CI_ENVIRONMENT_SLUG}-server
           ports:
-          - containerPort: 80
-            name: 80tcp02
-            protocol: TCP
+            - containerPort: 80
+              name: 80tcp02
+              protocol: TCP
           resources: {}
           securityContext:
             allowPrivilegeEscalation: false
