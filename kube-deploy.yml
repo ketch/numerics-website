@@ -35,6 +35,10 @@ spec:
         - image: ${KCR_URL}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}:${CI_PIPELINE_IID}
           imagePullPolicy: Always
           name: ${CI_ENVIRONMENT_SLUG}-server
+          ports:
+          - containerPort: 80
+            name: 80tcp02
+            protocol: TCP
           resources: {}
           securityContext:
             allowPrivilegeEscalation: false
