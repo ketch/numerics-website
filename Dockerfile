@@ -9,7 +9,7 @@ ENV APACHE_LOG_DIR /var/log/apache2
 ENV APACHE_RUN_DIR /var/run/apache2
 
 ADD ./www /var/www
-ENTRYPOINT ["/usr/sbin/apache2ctl"]
+ENTRYPOINT ["/usr/sbin/apache2"]
 CMD ["-D", "FOREGROUND"]
 
 EXPOSE 80
