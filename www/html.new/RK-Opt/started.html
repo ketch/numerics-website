@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation &#8212; RK-Opt 1.0.0 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script async="async" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Citing RK-Opt" href="citing.html" />
+    <link rel="prev" title="Automated design of Runge-Kutta methods" href="rk-methods.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="installation">
+<span id="id1"></span><h1>Installation<a class="headerlink" href="#installation" title="Permalink to this headline">¶</a></h1>
+<p>This section describes how to obtain RK-Opt and test that it is working correctly.</p>
+<div class="section" id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>MATLAB (relatively recent versions; tested with R2018a and later)</p></li>
+<li><p>MATLAB Optimization Toolbox</p></li>
+<li><p>MATLAB Global Optimization Toolbox</p></li>
+<li><p>CVX (<a class="reference external" href="http://cvxr.com/cvx/">http://cvxr.com/cvx/</a>)</p></li>
+</ul>
+</div></blockquote>
+</div>
+<div class="section" id="obtaining-rk-opt">
+<h2>Obtaining RK-Opt<a class="headerlink" href="#obtaining-rk-opt" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><ul>
+<li><p>Download: <a class="reference external" href="https://github.com/ketch/RK-Opt/">https://github.com/ketch/RK-Opt/</a></p></li>
+<li><p>Or clone:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ git clone https://github.com/ketch/RK-Opt.git
+</pre></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+<p>After unzipping/cloning, add the subdirectory <code class="docutils literal notranslate"><span class="pre">RK-Opt/RKtools</span></code> to your MATLAB path.</p>
+</div>
+</div>
+<div class="section" id="testing-your-installation">
+<h1>Testing your installation<a class="headerlink" href="#testing-your-installation" title="Permalink to this headline">¶</a></h1>
+<p>You can test your RK-Opt installation by running the MATLAB script <code class="docutils literal notranslate"><span class="pre">test.m</span></code>.</p>
+<div class="section" id="running-the-tests">
+<h2>Running the tests<a class="headerlink" href="#running-the-tests" title="Permalink to this headline">¶</a></h2>
+<p>To run the tests, do the following in MATLAB:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="n">cd</span> <span class="o">/</span><span class="n">path</span><span class="o">/</span><span class="n">to</span><span class="o">/</span><span class="n">RK</span><span class="o">-</span><span class="n">Opt</span><span class="o">/</span>
+<span class="o">&gt;&gt;</span> <span class="n">test</span>
+</pre></div>
+</div>
+<p>If everything is set up correctly, this will run several tests, and inform you
+that the tests passed.</p>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/logo-RK-Opt.jpg" alt="Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">RK-Opt</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="rk-methods.html">Automated design of Runge-Kutta methods</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#obtaining-rk-opt">Obtaining RK-Opt</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#testing-your-installation">Testing your installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#running-the-tests">Running the tests</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing RK-Opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zreferences.html">References</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="RK-coeff-opt.html">RK-coeff-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="am_radius-opt.html">am_radius-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polyopt.html">polyopt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="RKtools.html">RKtools</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="rk-methods.html" title="previous chapter">Automated design of Runge-Kutta methods</a></li>
+      <li>Next: <a href="citing.html" title="next chapter">Citing RK-Opt</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" />
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2010-2020.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 3.1.2</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
+      
+      |
+      <a href="_sources/started.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

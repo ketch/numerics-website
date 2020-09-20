@@ -1,0 +1,80 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+	<meta name="description" content="Website of the Numerical Mathematics Group at KAUST" />
+	<meta name="keywords" content="numerical,mathematics,KAUST,Ketcheson" />
+	<meta name="author" content="David Ketcheson / Original design by andreasviklund.com" />
+	<link rel="stylesheet" type="text/css" href="/variant-multi.css" title="Variant Multi" media="all" />
+	<title>KAUST Numerical Mathematics Group: Publications</title>
+</head>
+
+<body>
+<div id="container980"><!-- Use"containerfull" for 100% width. For fixed width, use "container980", "container760" or "container600" (the number is the layout width in pixels). -->
+	<div id="header">
+		<h1><a href="/index.html">The Numerical Mathematics Group</a></h1>
+		<h2>@KAUST</h2>
+	</div>
+	<div id="menu"> 
+		<ul>     
+			<li><a href="/index.html">Home</a></li>
+			<li><a href="/people.html">People</a></li>
+			<li><a class="current" href="/publications.html">Publications</a></li>
+			<li><a href="/software.html">Software</a></li>
+			<li><a href="/openings.html">Open Positions</a></li>
+		</ul>
+	</div>
+	
+
+	<div id="main">
+
+
+		<div id="content">			
+			
+			<a href="http://dx.doi.org/10.1137/110856976" class="button black">Download PDF</a>
+			<a href="https://bitbucket.org/ahmadia/pyclaw-sisc-rr" class="button black">Download code</a>
+	  		<div 
+    			class="button black" onclick="document.getElementById('abstract').style.display = 'block';">
+				View Abstract
+			</div>
+ </div>
+
+			<br><br>
+
+			<h4>PyClaw: Accessible, Extensible, Scalable Tools for Wave Propagation Problems</h4>
+			David I. Ketcheson, Kyle T Mandli, Aron Ahmadia, Amal Alghamdi, Manuel Quezada, Matteo Parsani, Matthew G. Knepley, and Matthew Emmett,
+			<em>SIAM Journal on Scientific Computing In press.</em>, 34(4):C210-C231 (2012)<br>
+		
+			<br>
+			
+			<div id="abstract" style="display: none;" class="box">
+			<strong>Abstract.</strong>
+			<body>Development of scientific software involves tradeoffs between ease of use, generality, and performance. We describe the design of a general hyperbolic PDE solver that can be operated with the convenience of MATLAB yet achieves efficiency near that of hand-coded Fortran and scales to the largest supercomputers. This is achieved by using Python for most of the code while employing automatically-wrapped Fortran kernels for computationally intensive routines, and using Python bindings to interface with a parallel computing library and other numerical packages. The software described here is PyClaw, a Python-based structured grid solver for general systems of hyperbolic PDEs \cite{pyclaw}. PyClaw provides a powerful and intuitive interface to the algorithms of the existing Fortran codes Clawpack and SharpClaw, simplifying code development and use while providing massive parallelism and scalable solvers via the PETSc library. The package is further augmented by use of PyWENO for generation of efficient high-order weighted essentially non-oscillatory reconstruction code. The simplicity, capability, and performance of this approach are demonstrated through application to example problems in shallow water flow, compressible flow and elasticity.</body>
+			</div>
+
+
+			<div class="clear">&nbsp;</div>
+		<h4>Click on the images below to explore the reproducibility notebooks on <a href="https://www.wakari.io/">wakari.io!</a></h4>
+			<hr/>
+
+            <div class="leftCentered">						
+            <a href="https://www.wakari.io/usermgmt/nb/pyclaw/Listing_2"><img class="noFloat" src="listing2.png" height="250" alt="2D Riemann problem"/></a>
+            <br>Listing 2: 2D Riemann problem			
+			</div>
+						
+			<div class="rightCentered">
+            <a href="https://www.wakari.io/usermgmt/nb/pyclaw/Figure_7_2"><img class="noFloat" src="fig72.png" height="250" alt="Shock-bubble interaction"/></a>
+            <br>Figure 7.2: Shock-bubble interaction
+            </div>
+		<div class="clear">&nbsp;</div>
+	</div>  
+
+
+
+	<div id="credits">
+		<a rel="license" href="http://creativecommons.org/licenses/by/3.0/deed.en_US"><img alt="Creative Commons License" style="border-width:0" src="http://i.creativecommons.org/l/by/3.0/88x31.png" /></a><span xmlns:dct="http://purl.org/dc/terms/" property="dct:title"> PyClaw Companion Page</span> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by/3.0/deed.en_US">Creative Commons Attribution 3.0 Unported License</a>.<br /><br />
+		Site design based on a template from <a href="http://andreasviklund.com/">Andreas Viklund</a></p>
+	</div>  
+</div>
+</body>
+</html>

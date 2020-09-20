@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RKtools &#8212; RK-Opt 1.0.0 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script async="async" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="polyopt" href="polyopt.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="rktools">
+<span id="id1"></span><h1><a class="toc-backref" href="#id2">RKtools</a><a class="headerlink" href="#rktools" title="Permalink to this headline">¶</a></h1>
+<p>Some general utilities for analyzing Runge-Kutta methods.</p>
+<p>Some of the routines expect as input a structured array <span class="math notranslate nohighlight">\(rk\)</span>.
+This structure must have the fields <span class="math notranslate nohighlight">\(A, b, c\)</span>, containing its
+Butcher coefficients.  Optionally, it may represent an additive
+Runge-Kutta method or an embedded pair in which case it should also have
+<span class="math notranslate nohighlight">\(Ahat\)</span>, <span class="math notranslate nohighlight">\(bhat\)</span>, <span class="math notranslate nohighlight">\(chat\)</span> containing the coefficients of the secondary
+method.</p>
+<div class="contents topic" id="contents">
+<p class="topic-title first">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#rktools" id="id2">RKtools</a></p>
+<ul>
+<li><p><a class="reference internal" href="#internal-stab-explicit-butcher" id="id3">internal_stab_explicit_butcher</a></p></li>
+<li><p><a class="reference internal" href="#plotstabreg-func" id="id4">plotstabreg_func</a></p></li>
+<li><p><a class="reference internal" href="#plotstabreg" id="id5">plotstabreg</a></p></li>
+<li><p><a class="reference internal" href="#optimal-shuosher-form" id="id6">optimal_shuosher_form</a></p></li>
+<li><p><a class="reference internal" href="#l2-timestep-poly" id="id7">L2_timestep_poly</a></p></li>
+<li><p><a class="reference internal" href="#semispectrum" id="id8">semispectrum</a></p></li>
+<li><p><a class="reference internal" href="#rk-stabfun" id="id9">rk_stabfun</a></p></li>
+<li><p><a class="reference internal" href="#am-radius" id="id10">am_radius</a></p></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="internal-stab-explicit-butcher">
+<h2><a class="toc-backref" href="#id3">internal_stab_explicit_butcher</a><a class="headerlink" href="#internal-stab-explicit-butcher" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">stability</span><span class="p">]</span> <span class="o">=</span> <span class="n">internal_stab_explicit_butcher</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">spectrum</span><span class="p">,</span><span class="n">one_step_dt</span><span class="p">,</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This function computes and plots both intermediate and one-step internal
+stability vector of an explicit Runge-Kutta scheme given its Butcher
+tableau.</p>
+<p>Note that for an explicit Runge-Kutta scheme the stability functions are
+polynomials in the complex variable z.</p>
+<p>Construct the intermediate stability functions psi_j (where j is the
+index of the stage).</p>
+<p>Note that for an explicit scheme the intermediate stability polynomial
+associated to the first stage is always 1, i.e. psi_1 = 1.
+Therefore we just compute and plot the remaining (s-1) intermediate
+stability polynomials plus the one-step stability polynomial of the
+Runge-Kuatta method.</p>
+</div>
+<div class="section" id="plotstabreg-func">
+<h2><a class="toc-backref" href="#id4">plotstabreg_func</a><a class="headerlink" href="#plotstabreg-func" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">contour_matrix</span><span class="p">]</span> <span class="o">=</span> <span class="n">plotstabreg_func</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">bounds</span><span class="p">,</span><span class="n">ls</span><span class="p">,</span><span class="n">lw</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>plot the absolute stability region of a one-step method,
+given the stability function</p>
+<dl>
+<dt>Inputs:</dt><dd><blockquote>
+<div><ul class="simple">
+<li><p>p: coefficients of the numerator   of the stability function</p></li>
+<li><p>q: coefficients of the denominator of the stability function</p></li>
+</ul>
+</div></blockquote>
+<p>if q is omitted, it is assumed that the function is a polynomial</p>
+</dd>
+<dt>Remaining inputs are optional:</dt><dd><ul class="simple">
+<li><p>bounds: bounds for region to compute and plot (default [-9 1 -5 5])</p></li>
+<li><p>ls:   line style (default ‘-r’)</p></li>
+<li><p>lw:   line width (default 2)</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="section" id="plotstabreg">
+<h2><a class="toc-backref" href="#id5">plotstabreg</a><a class="headerlink" href="#plotstabreg" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">contour_matrix</span><span class="p">]</span> <span class="o">=</span> <span class="n">plotstabreg</span><span class="p">(</span><span class="n">rk</span><span class="p">,</span><span class="n">plotbounds</span><span class="p">,</span><span class="n">ls</span><span class="p">,</span><span class="n">lw</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Plots the absolute stability region
+of a Runge-Kutta method, given the Butcher array</p>
+</div>
+<div class="section" id="optimal-shuosher-form">
+<h2><a class="toc-backref" href="#id6">optimal_shuosher_form</a><a class="headerlink" href="#optimal-shuosher-form" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">v</span><span class="p">,</span><span class="n">alpha</span><span class="p">,</span><span class="n">beta</span><span class="p">]</span> <span class="o">=</span> <span class="n">optimal_shuosher_form</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="l2-timestep-poly">
+<h2><a class="toc-backref" href="#id7">L2_timestep_poly</a><a class="headerlink" href="#l2-timestep-poly" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">c</span> <span class="o">=</span> <span class="n">L2_timestep_poly</span><span class="p">(</span><span class="n">sdisc</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">eps</span><span class="p">,</span><span class="n">tol</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Find the absolutely timestep for a given combination of
+linear spatial discretization and stability function.</p>
+<p>Also (optionally) plots the region of absolute stability and the eigenvalues.</p>
+<p>The timestep is determined to within accuracy eps (default 10^-4).</p>
+<p>The spectral stability condition is checked to within tol (default 10^-13).</p>
+</div>
+<div class="section" id="semispectrum">
+<h2><a class="toc-backref" href="#id8">semispectrum</a><a class="headerlink" href="#semispectrum" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">L</span> <span class="o">=</span> <span class="n">semispectrum</span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="n">order</span><span class="p">,</span><span class="n">doplot</span><span class="p">,</span><span class="n">nx</span><span class="p">,</span><span class="n">cfl</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Plot spectra of various semi-discretizations of the advection equation</p>
+<dl class="simple">
+<dt>Current choices for method:</dt><dd><ul class="simple">
+<li><p>‘fourier’:   Fourier   spectral method</p></li>
+<li><p>‘chebyshev’: Chebyshev spectral method</p></li>
+<li><p>‘updiff’:    Upwind difference operators (linearized WENO)</p></li>
+<li><p>‘DG’:        Discontinuous Galerkin method</p></li>
+</ul>
+</dd>
+</dl>
+<p>The value of order matters only for the ‘updiff’ and ‘DG’ methods
+and selects the order of accuracy in those cases.</p>
+</div>
+<div class="section" id="rk-stabfun">
+<h2><a class="toc-backref" href="#id9">rk_stabfun</a><a class="headerlink" href="#rk-stabfun" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">p</span><span class="p">,</span><span class="n">q</span><span class="p">]</span> <span class="o">=</span> <span class="n">rk_stabfun</span><span class="p">(</span><span class="n">rk</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Outputs the stability function of a RK method.
+The Butcher coefficients should be stored in rk.A, rk.b.</p>
+<p>p contains the coefficients of the numerator</p>
+<p>q contains the coefficients of the denominator</p>
+</div>
+<div class="section" id="am-radius">
+<h2><a class="toc-backref" href="#id10">am_radius</a><a class="headerlink" href="#am-radius" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">r</span> <span class="o">=</span> <span class="n">am_radius</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">eps</span><span class="p">,</span><span class="n">rmax</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Evaluates the Radius of absolute monotonicity
+of a Runge-Kutta method, given the Butcher array.</p>
+<p>For an <span class="math notranslate nohighlight">\(m\)</span>-stage method, <span class="math notranslate nohighlight">\(A\)</span> should be an <span class="math notranslate nohighlight">\(m \times m\)</span> matrix
+and <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(c\)</span> should be column vectors of length m.</p>
+<p>Accuracy can be changed by modifying the value of eps (default <span class="math notranslate nohighlight">\(10^{-10}\)</span>)
+Methods with very large radii of a.m. (&gt;50) will require
+the default value of rmax to be increased.</p>
+<p>The radius of absolute monotonicity is the largest value of <span class="math notranslate nohighlight">\(r\)</span>
+such that</p>
+<blockquote>
+<div><p>\begin{align*}
+K(I+rA)^{-1} \ge &amp; 0    \\
+rK(I+rA)^{-1}e_m \le &amp; e_{m+1}
+\end{align*}</p>
+<p>where $$ K = \left(\begin{array}{c} A \\ b^T \end{array}\right) $$</p>
+</div></blockquote>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/logo-RK-Opt.jpg" alt="Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">RK-Opt</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="rk-methods.html">Automated design of Runge-Kutta methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html#testing-your-installation">Testing your installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing RK-Opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zreferences.html">References</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="RK-coeff-opt.html">RK-coeff-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="am_radius-opt.html">am_radius-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polyopt.html">polyopt</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">RKtools</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#internal-stab-explicit-butcher">internal_stab_explicit_butcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plotstabreg-func">plotstabreg_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#plotstabreg">plotstabreg</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#optimal-shuosher-form">optimal_shuosher_form</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#l2-timestep-poly">L2_timestep_poly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#semispectrum">semispectrum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rk-stabfun">rk_stabfun</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#am-radius">am_radius</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="polyopt.html" title="previous chapter">polyopt</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" />
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2010-2020.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 3.1.2</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
+      
+      |
+      <a href="_sources/RKtools.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

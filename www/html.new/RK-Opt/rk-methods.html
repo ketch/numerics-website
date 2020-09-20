@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated design of Runge-Kutta methods &#8212; RK-Opt 1.0.0 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script async="async" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Installation" href="started.html" />
+    <link rel="prev" title="Overview" href="index.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="automated-design-of-runge-kutta-methods">
+<span id="rk"></span><h1>Automated design of Runge-Kutta methods<a class="headerlink" href="#automated-design-of-runge-kutta-methods" title="Permalink to this headline">¶</a></h1>
+<p>An <span class="math notranslate nohighlight">\(s\)</span>-stage Runge-Kutta method has roughly <span class="math notranslate nohighlight">\(s^2\)</span> coefficients (roughly <span class="math notranslate nohighlight">\(s^2/2\)</span> for explicit methods),
+which can be chosen
+so as to provide high accuracy, stability, or other properties.  Historically, most
+interest in Runge-Kutta methods has focused on methods using the minimum number of stages
+for a given order of accuracy.  However, in the past few decades there has been increasing
+recognition that using <em>extra</em> stages can be worthwhile in order to improve other method
+properties.  Some areas where this is particularly useful are in the enhancement of linear
+and nonlinear stability properties, the reduction of storage requirements, and the design of embedded pairs.
+Methods with dozens or even hundreds of stages are not unheard of.</p>
+<p>At the same time, most existing Runge-Kutta methods have been designed by hand, by researchers laboriously
+solving the order conditions.  When using extra stages, the number of available parameters makes the
+selection of a near-optimal choice by hand impossible, and one resorts to computational optimization.
+This leads to a different paradigm of numerical method design, in which we use sophisticated numerical
+(optimization) algorithms to design sophisticated numerical (integration) algorithms.  It can be expected
+that this trend will accelerate in the future, and perhaps one day simple manually-constructed
+algorithms will be the exception.</p>
+<p>RK-Opt contains a set of tools for designing Runge-Kutta methods in this paradigm.  It has been
+constructed mostly in the direct line of our research, but we have made some effort to help others
+easily understand and use it.  We hope that you find it useful, and that you will contribute any
+enhancements you may develop back to the project by sending us a pull request on <a class="reference external" href="https://github.com/ketch/RK-Opt">GitHub</a>.</p>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/logo-RK-Opt.jpg" alt="Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">RK-Opt</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Automated design of Runge-Kutta methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html#testing-your-installation">Testing your installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing RK-Opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zreferences.html">References</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="RK-coeff-opt.html">RK-coeff-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="am_radius-opt.html">am_radius-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polyopt.html">polyopt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="RKtools.html">RKtools</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter">Overview</a></li>
+      <li>Next: <a href="started.html" title="next chapter">Installation</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" />
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2010-2020.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 3.1.2</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
+      
+      |
+      <a href="_sources/rk-methods.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

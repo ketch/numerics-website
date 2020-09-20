@@ -1,0 +1,130 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+	<meta name="description" content="Website of the Numerical Mathematics Group at KAUST" />
+	<meta name="keywords" content="numerical,mathematics,KAUST,Ketcheson" />
+	<meta name="author" content="David Ketcheson / Original design by andreasviklund.com" />
+	<link rel="stylesheet" type="text/css" href="/variant-multi.css" title="Variant Multi" media="all" />
+	<title>KAUST Numerical Mathematics Group</title>
+</head>
+
+<body>
+<div id="container980"><!-- Use"containerfull" for 100% width. For fixed width, use "container980", "container760" or "container600" (the number is the layout width in pixels). -->
+	<div id="header">
+		<h1><a href="/index.html">The Numerical Mathematics Group</a></h1>
+		<h2>@KAUST</h2>
+	</div>
+	<div id="menu"> 
+		<ul>     
+			<li><a href="/index.html">Home</a></li>
+			<li><a href="/people.html">People</a></li>
+			<li><a href="/research.html">Research</a></li>
+			<li><a href="/publications.html">Publications</a></li>
+			<li><a class="current" href="/software.html">Software</a></li>
+			<li><a href="/openings.html">Open Positions</a></li>
+		</ul>
+	</div>
+	
+
+	<div id="main">
+		<div id="sidebar">
+			<div class="sidebarbox">
+               <h2>Packages</h2>
+				<ul class="sidemenu">
+					<li><a href="#petclaw">PyClaw</a></li>
+					<li><a href="#rkopt">RK-opt</a>
+					<li><a href="#nodepy">NodePy</a>
+					<li><a href="#sharpclaw">SharpClaw</a></li>
+				</ul>
+			</div>
+
+		</div>
+		<div id="content">
+			<h2>Software</h2>
+			<body>
+			Software development is an integral part of our research.  
+			In order for new numerical algorithms to have impact, they must be implemented in software
+			that is both easy to use and powerful enough to solve interesting problems.<br>
+			
+			We believe in the principles of <a href="http://scienceinthesands.blogspot.co.uk/2012/08/7-habits-of-open-scientist-2.html"><strong>reproducibility</strong> </a> and <a href="http://scienceinthesands.blogspot.co.uk/2012/07/7-habits-of-open-scientist.html"><strong>open science</strong></a>,
+			including those outlined in the <a href="http://sciencecodemanifesto.org">Science Code Manifesto</a>.  All codes used in
+			our papers are released (under modified BSD license) and we encourage others to use them.<br>
+			
+            Below you will find brief descriptions of and links to the software packages developed 
+            within our group and with collaborators.  Smaller scripts used for a specific paper can be found
+            in links on our <a href="publications.html">publications page</a>.</body><br><br>
+		</div><hr/>
+		<div id="content">
+			<h3><a name="petclaw">PyClaw</a></h3>
+				<a class="button black" href="http://clawpack.github.io/doc/pyclaw/">Documentation</a>
+				<a class="button black" href="http://github.com/clawpack/pyclaw">Code</a>
+				<a class="button black" href="http://dx.doi.org/10.1137/110856976">Paper</a>
+				<br><br>
+				<body>A parallel finite volume solver that includes the algorithms of <a href="http://www.clawpack.org">Clawpack</a> and <a href="http://numerics.kaust.edu.sa/papers/sharpclaw2011/sharpclaw2011.html">SharpClaw</a>.  Scalable to tens of thousands of processors, with a convenient Python interface.</body>
+				<p><strong>Related packages</strong>:
+				<ul>
+				<li><a href="http://www.clawpack.org">Clawpack</a>: High resolution methods for hyperbolic PDEs (in Fortran)</li>
+				<li><a href="http://www.github.com/clawpack/visclaw">VisClaw</a>: Visualization tools for Clawpack, PyClaw, and PetClaw</li>
+				<li><a href="http://www.github.com/clawpack/riemann">Riemann</a>: A library of wave propagation Riemann solvers</li>
+				<li><a href="https://github.com/memmett/PyWENO">PyWENO</a>: Automatic generation of WENO kernels</li>
+				<li><a href="http://andy.terrel.us/ignition/">Ignition</a>: Automatic generation of Riemann solvers (experimental)</li>
+				</ul>
+				</p><br><br>				
+		</div><hr/>
+		
+		<div id="content">
+			<h3><a name="rkopt">RK-opt</a></h3>
+				<a class="button black" href="RK-opt/index.html">Documentation</a>
+				<a class="button black" href="http://github.com/ketch/RK-opt">Code</a>
+				<br><br>
+				<body>A collection of tools for designing Runge-Kutta and multistep Runge-Kutta methods with prescribed or optimized stability and accuracy properties.  Written primarily in MATLAB and makes use of the Optimization Toolbox and Global Optimization Toolbox, as well as CVX.  RK-opt contains routines for finding
+				<ul>
+				<li>polynomials with optimal radius of absolute monotonicity</li>
+				<li>polynomials with optimal stable step size for prescribed complex spectra</li>
+				<li>Runge-Kutta, low-storage Runge-Kutta, and multistep Runge-Kutta methods with
+				    <ul>
+				    <li>optimal radius of absolute monotonicity</li>
+				    <li>minimal leading truncation error coefficients</li>
+				    <li>prescribed stability polynomial coefficients</li>
+				    </ul></li>
+				</ul>
+</body><br><br>				
+		</div><hr/>
+
+		<div id="content">
+			<h3><a name="nodepy">NodePy</a></h3>
+				<a class="button black" href="nodepy/index.html">Documentation</a>
+				<a class="button black" href="http://bitbucket.org/ketch/nodepy">Code</a>
+				<br><br>
+				<body>A software laboratory for designing, analyzing, and testing numerical methods for initial value ODEs, written in Python. NodePy takes an object-oriented approach, in which the basic object is a numerical ODE solver (e.g., a Runge-Kutta or linear multistep method).
+The package contains implementations of many things of general use for numerical analysts:
+					<ul>
+						<li>Runge-Kutta and linear multistep methods, including numerous individual methods and families.</li>
+						<li>Properties of methods.</li>
+						<li>Rooted trees and order conditions: a full implementation of the Butcher group, including methods for plotting and computing products on rooted trees, as well as elementary weights and functions for generating and checking order conditions.</li>
+						<li>Additional classes of methods: low-storage Runge-Kutta methods, multistep Runge-Kutta methods, embedded Runge-Kutta pairs, and more.</li>
+						<li>The DETEST suite of initial value test problems, as well as a variety of other problems and methods for automatically comparing performance in practice.</li>
+					</ul>
+</body><br><br>				
+		</div><hr/>
+
+		<div id="content">
+			<h3><a name="sharpclaw">SharpClaw (now part of PyClaw)</a></h3>
+				<a class="button black" href="http://bitbucket.org/ketch/sharpclaw">Old Code (deprecated; use PyClaw instead)</a>
+				<br><br>
+				<body>SharpClaw is a high-order accurate solver for general hyperbolic PDEs.  It uses the same kind of wave-propagation Riemann solvers as ClawPack, but is based on a method-of-lines approach.  It makes use of high order WENO reconstruction and Runge-Kutta methods to achieve high order accuracy.<br>
+
+    SharpClaw has recently been integrated into PyClaw/PetClaw along with very high order WENO reconstruction through PyWENO code generation.  The pure Fortran SharpClaw code is no longer supported.  <strong>Downloading PyClaw (see above) is the recommended way to get the SharpClaw algorithms, and will allow you to run in parallel as well.</strong></body><br><br>				
+		</div>
+		<div class="clear">&nbsp;</div>
+	</div><hr/>
+
+
+	<div id="credits">
+		<p>&copy; 2011 David Ketcheson and Matteo Parsani<br />
+		<span class="small">Site design based on a template from <a href="http://andreasviklund.com/">Andreas Viklund</a></span></p>
+	</div>  
+</div>
+</body>
+</html>

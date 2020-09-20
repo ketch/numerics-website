@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>polyopt &#8212; RK-Opt 1.0.0 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script async="async" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="RKtools" href="RKtools.html" />
+    <link rel="prev" title="am_radius-opt" href="am_radius-opt.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="polyopt">
+<span id="id1"></span><h1><a class="toc-backref" href="#id6">polyopt</a><a class="headerlink" href="#polyopt" title="Permalink to this headline">¶</a></h1>
+<p>Given a spectrum (typically corresponding to a spatial
+semi-discretization of a PDE), finds an optimal stability polynomial. The
+polynomial coefficients can then be used as input to <span class="math notranslate nohighlight">\(RK-coeff-opt\)</span> to find a
+corresponding Runge-Kutta method.</p>
+<p>This is the implementation of the algorithm described in <a class="bibtex reference internal" href="zreferences.html#optimal-stability-polynomials" id="id2">[KA12]</a>.
+The code was written by Aron Ahmadia and David Ketcheson.</p>
+<p>To run the tests, execute the MATLAB commands
+<code class="docutils literal notranslate"><span class="pre">`</span>
+<span class="pre">results_polyopt</span> <span class="pre">=</span> <span class="pre">runtests('test_polyopt.m');</span>
+<span class="pre">table(results_polyopt)</span>
+<span class="pre">`</span></code></p>
+<div class="contents topic" id="contents">
+<p class="topic-title first">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#polyopt" id="id6">polyopt</a></p>
+<ul>
+<li><p><a class="reference internal" href="#spectrum" id="id7">spectrum</a></p></li>
+<li><p><a class="reference internal" href="#opt-poly-bisect" id="id8">opt_poly_bisect</a></p></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="spectrum">
+<h2><a class="toc-backref" href="#id7">spectrum</a><a class="headerlink" href="#spectrum" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">lamda</span> <span class="o">=</span> <span class="n">spectrum</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="n">N</span><span class="p">,</span><span class="n">kappa</span><span class="p">,</span><span class="n">beta</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Return N discretely sampled values from certain sets in the complex plane.</p>
+<dl class="simple">
+<dt>Acceptable values for name:</dt><dd><ul class="simple">
+<li><p>‘realaxis’:     <span class="math notranslate nohighlight">\([-1,0]\)</span></p></li>
+<li><p>‘imagaxis’:     <span class="math notranslate nohighlight">\([-i,i]\)</span></p></li>
+<li><p>‘disk’:         <span class="math notranslate nohighlight">\({z : |z+1|=1}\)</span></p></li>
+<li><p>‘rectangle’:    <span class="math notranslate nohighlight">\({x+iy : -\beta \le y \le \beta, -\kappa \le x \le 0}\)</span></p></li>
+<li><p>‘Niegemann-ellipse’ and ‘Niegemann-circle’:  See <a class="bibtex reference internal" href="zreferences.html#niegemann2011" id="id3">[NDB11]</a></p></li>
+<li><p>‘gap’:          Spectrum with a gap; see <a class="bibtex reference internal" href="zreferences.html#optimal-stability-polynomials" id="id4">[KA12]</a></p></li>
+</ul>
+</dd>
+</dl>
+<p>kappa and beta are used only if name == ‘rectangle’</p>
+</div>
+<div class="section" id="opt-poly-bisect">
+<h2><a class="toc-backref" href="#id8">opt_poly_bisect</a><a class="headerlink" href="#opt-poly-bisect" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">h</span><span class="p">,</span><span class="n">poly_coeff</span><span class="p">,</span><span class="n">diag_bisect</span><span class="p">]</span> <span class="o">=</span> <span class="n">opt_poly_bisect</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">basis</span><span class="p">,</span><span class="n">varargin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Finds an optimally stable polynomial of degree s and order p for the spectrum
+lam in the interval (h_min,h_max) to precision eps.</p>
+<p>Optional arguments:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>solvers:</dt><dd><p>A cell array of cvx solver names that should be used to
+solve the convex problem in the inner loop. Defaults to
+{‘sdpt3’, ‘sedumi’}. You can also add ‘mosek’ and
+‘gurobi’ if you have obtained (free academic) licences
+for these and installed them in cvx.</p>
+</dd>
+<dt>lam_func:</dt><dd><p>A function used to generate the appropriate spectrum
+at each bisection step, instead of using a fixed (scaled) spectrum.
+Used for instance to find the longest rectangle of a fixed height
+(see Figure 10 of the CAMCoS paper).</p>
+</dd>
+</dl>
+</div></blockquote>
+<p>Examples:</p>
+<blockquote>
+<div><ul>
+<li><p>To find negative real axis inclusion:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lam</span> <span class="o">=</span> <span class="n">spectrum</span><span class="p">(</span><span class="s1">&#39;realaxis&#39;</span><span class="p">,</span><span class="mi">500</span><span class="p">);</span>
+<span class="n">s</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span> <span class="n">p</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+<span class="p">[</span><span class="n">h</span><span class="p">,</span><span class="n">poly_coeff</span><span class="p">]</span> <span class="o">=</span> <span class="n">opt_poly_bisect</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="s1">&#39;chebyshev&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p>To reproduce figure 10 of <a class="bibtex reference internal" href="zreferences.html#optimal-stability-polynomials" id="id5">[KA12]</a></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lam_func</span> <span class="o">=</span> <span class="o">@</span><span class="p">(</span><span class="n">kappa</span><span class="p">)</span> <span class="n">spectrum</span><span class="p">(</span><span class="s1">&#39;rectangle&#39;</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span><span class="n">kappa</span><span class="p">,</span><span class="mi">10</span><span class="p">)</span>
+<span class="p">[</span><span class="n">h</span><span class="p">,</span><span class="n">poly_coeff</span><span class="p">]</span> <span class="o">=</span> <span class="n">opt_poly_bisect</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="s1">&#39;chebyshev&#39;</span><span class="p">,</span><span class="s1">&#39;lam_func&#39;</span><span class="p">,</span><span class="n">lam_func</span><span class="p">)</span>
+<span class="n">plotstabreg_func</span><span class="p">(</span><span class="n">poly_coeff</span><span class="p">,[</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</div></blockquote>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/logo-RK-Opt.jpg" alt="Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">RK-Opt</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="rk-methods.html">Automated design of Runge-Kutta methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html#testing-your-installation">Testing your installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing RK-Opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zreferences.html">References</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="RK-coeff-opt.html">RK-coeff-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="am_radius-opt.html">am_radius-opt</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">polyopt</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#spectrum">spectrum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#opt-poly-bisect">opt_poly_bisect</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="RKtools.html">RKtools</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="am_radius-opt.html" title="previous chapter">am_radius-opt</a></li>
+      <li>Next: <a href="RKtools.html" title="next chapter">RKtools</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" />
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2010-2020.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 3.1.2</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
+      
+      |
+      <a href="_sources/polyopt.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

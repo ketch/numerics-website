@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RK-coeff-opt &#8212; RK-Opt 1.0.0 documentation</title>
+    <link rel="stylesheet" href="_static/alabaster.css" type="text/css" />
+    <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css" />
+    <script id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script async="async" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="am_radius-opt" href="am_radius-opt.html" />
+    <link rel="prev" title="References" href="zreferences.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="section" id="rk-coeff-opt">
+<span id="id1"></span><h1><a class="toc-backref" href="#id2">RK-coeff-opt</a><a class="headerlink" href="#rk-coeff-opt" title="Permalink to this headline">¶</a></h1>
+<p>This subpackage contains routines for finding optimal Runge-Kutta method coefficients,
+given a prescribed order of accuracy, number of stages, and an objective function.
+Constraints on the stability polynomial (possibly obtained using <strong>polyopt</strong> or <strong>am_radius-opt</strong>)
+can optionally be provided.</p>
+<p>To run the tests, execute the MATLAB commands
+<code class="docutils literal notranslate"><span class="pre">`</span>
+<span class="pre">results_rkopt</span> <span class="pre">=</span> <span class="pre">runtests('test_rkopt.m');</span>
+<span class="pre">table(results_rkopt)</span>
+<span class="pre">`</span></code></p>
+<div class="contents topic" id="contents">
+<p class="topic-title first">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#rk-coeff-opt" id="id2">RK-coeff-opt</a></p>
+<ul>
+<li><p><a class="reference internal" href="#oc-butcher" id="id3">oc_butcher</a></p></li>
+<li><p><a class="reference internal" href="#rk-opt" id="id4">rk_opt</a></p></li>
+<li><p><a class="reference internal" href="#unpack-lsrk" id="id5">unpack_lsrk</a></p></li>
+<li><p><a class="reference internal" href="#check-rk-order" id="id6">check_RK_order</a></p></li>
+<li><p><a class="reference internal" href="#unpack-msrk" id="id7">unpack_msrk</a></p></li>
+<li><p><a class="reference internal" href="#errcoeff" id="id8">errcoeff</a></p></li>
+<li><p><a class="reference internal" href="#linear-constraints" id="id9">linear_constraints</a></p></li>
+<li><p><a class="reference internal" href="#set-n" id="id10">set_n</a></p></li>
+<li><p><a class="reference internal" href="#order-conditions" id="id11">order_conditions</a></p></li>
+<li><p><a class="reference internal" href="#oc-ksrk" id="id12">oc_ksrk</a></p></li>
+<li><p><a class="reference internal" href="#write-field-writefid-name-value" id="id13">write_field(writeFid,name,value)</a></p></li>
+<li><p><a class="reference internal" href="#oc-albrecht" id="id14">oc_albrecht</a></p></li>
+<li><p><a class="reference internal" href="#unpack-rk" id="id15">unpack_rk</a></p></li>
+<li><p><a class="reference internal" href="#shuosher2butcher" id="id16">shuosher2butcher</a></p></li>
+<li><p><a class="reference internal" href="#nonlinear-constraints" id="id17">nonlinear_constraints</a></p></li>
+<li><p><a class="reference internal" href="#rk-obj" id="id18">rk_obj</a></p></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="section" id="oc-butcher">
+<h2><a class="toc-backref" href="#id3">oc_butcher</a><a class="headerlink" href="#oc-butcher" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">coneq</span><span class="o">=</span><span class="n">oc_butcher</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Order conditions for Runge-Kutta methods.
+This version is based on Butcher’s approach.</p>
+<p>Assumes <span class="math notranslate nohighlight">\(p&gt;1\)</span>.</p>
+</div>
+<div class="section" id="rk-opt">
+<h2><a class="toc-backref" href="#id4">rk_opt</a><a class="headerlink" href="#rk-opt" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">rk</span> <span class="o">=</span> <span class="n">rk_opt</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">class</span><span class="p">,</span><span class="n">objective</span><span class="p">,</span><span class="n">varargin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Find optimal RK and multistep RK methods.
+The meaning of the arguments is as follows:</p>
+<blockquote>
+<div><blockquote>
+<div><ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(s\)</span> number of stages.</p></li>
+<li><p><span class="math notranslate nohighlight">\(k\)</span> number of steps (1 for RK methods)</p></li>
+<li><p><span class="math notranslate nohighlight">\(p\)</span> order of the Runge-Kutta (RK) scheme.</p></li>
+<li><p>class: class of method to search.  Available classes:</p>
+<ul>
+<li><p>‘erk’      : Explicit Runge-Kutta methods</p></li>
+<li><p>‘irk’      : Implicit Runge-Kutta methods</p></li>
+<li><p>‘dirk’     : Diagonally implicit Runge-Kutta methods</p></li>
+<li><p>‘sdirk’    : Singly diagonally implicit Runge-Kutta methods</p></li>
+<li><p>‘2S’, etc. : Low-storage explicit methods; see <em>Ketcheson, “Runge-Kutta methods with minimum storage implementations”. J. Comput. Phys. 229(5):1763 - 1773, 2010</em>)</p></li>
+<li><p>‘emsrk1/2’    : Explicit multistep-Runge-Kutta methods</p></li>
+<li><p>‘imsrk1/2’    : Implicit multistep-Runge-Kutta methods</p></li>
+<li><p>‘dimsrk1/2’   : Diagonally implicit multistep-Runge-Kutta methods</p></li>
+</ul>
+</li>
+<li><p>objective: objective function (‘ssp’ = maximize SSP coefficient; ‘acc’ = minimize leading truncation error coefficient)
+Accuracy optimization is not currently supported for multistep RK methods</p></li>
+<li><p>poly_coeff_ind: index of the polynomial coefficients to constrain (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span>  (j denotes the index of the stage). The default value is an empty array.  Note that one should not include any indices <span class="math notranslate nohighlight">\(i \le p\)</span>, since those are determined by the order conditions.</p></li>
+<li><p>poly_coeff_val: constrained values of the polynomial coefficients (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span> (tall-tree elementary weights). The default value is an empty array.</p></li>
+<li><p>startvec: vector of the initial guess (‘random’ = random approach; ‘smart’ = smart approach; alternatively, the user can provide the startvec array. By default startvec is initialized with random numbers.</p></li>
+<li><p>solveorderconditions: if set to 1, solve the order conditions first before trying to optimize. The default value is 0.</p></li>
+<li><p>np: number of processor to use. If np <span class="math notranslate nohighlight">\(&gt; 1\)</span> the MATLAB global optimization toolbox <em>Multistart</em> is used. The default value is 1 (just one core).</p></li>
+<li><p>num_starting_points: Number of starting points for the global optimization per processor. The default value is 10.</p></li>
+<li><p>writeToFile: whether to write to a file. If set to 1 write the RK coefficients to a file called “ERK-p-s.txt”. The default value is 1.</p></li>
+<li><p>append_time: whether a timestamp should be added to the output file name</p></li>
+<li><p>constrain_emb_stability: a vector of complex points where the embedded method should be stable. Sometimes, fmincon cannot find solutions if emb_poly_coeff_ind,emb_poly_coeff_val are given. In these situations, there are a few parameter combinations where it can be advantageous to ask fmincon to directly constraint the value of the embedded stability function at a few points. In general, the existing approach using polyopt and emb_poly_coeff_ind,emb_poly_coeff_val seems to be better for most problems.</p></li>
+<li><p>algorithm: which algorithm to use in fmincon: ‘sqp’,’interior-point’, or ‘active-set’. By default sqp is used.</p></li>
+<li><p>suppress_warnings: whether to suppress all warnings</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>numerical experiments have shown that when the objective function is the minimization of the leading truncation error coefficient, the interior-point algorithm performs much better than the sqp one.</strong></p>
+</div>
+<ul class="simple">
+<li><p>display: level of display of fmincon solver (‘off’, ‘iter’, ‘notify’ or ‘final’). The default value is ‘notify’.</p></li>
+<li><p>problem_class: class of problems for which the RK is designed (‘linear’ or ‘nonlinear’ problems). This option changes the type of order conditions check, i.e. linear or nonlinear order conditions control. The default value is ‘nonlinear’.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Only <span class="math notranslate nohighlight">\(s\)</span> , <span class="math notranslate nohighlight">\(p\)</span> , class and objective are required inputs.
+All the other arguments are <strong>parameter name - value arguments to the input
+parser scheme</strong>. Therefore they can be specified in any order.</p>
+</div>
+</div></blockquote>
+<p><strong>Example</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="n">rk</span><span class="o">=</span><span class="n">rk_opt</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="s1">&#39;erk&#39;</span><span class="p">,</span><span class="s1">&#39;acc&#39;</span><span class="p">,</span><span class="s1">&#39;num_starting_points&#39;</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="s1">&#39;np&#39;</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="s1">&#39;solveorderconditions&#39;</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+<span class="o">&gt;&gt;</span> <span class="n">rk</span><span class="o">=</span><span class="n">rk_opt</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="s1">&#39;erk&#39;</span><span class="p">,</span><span class="s1">&#39;acc&#39;</span><span class="p">,</span><span class="s1">&#39;num_starting_points&#39;</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="s1">&#39;np&#39;</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="s1">&#39;solveorderconditions&#39;</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="s1">&#39;np&#39;</span><span class="p">,</span><span class="n">feature</span><span class="p">(</span><span class="s1">&#39;numcores&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+</div></blockquote>
+<dl class="simple">
+<dt>The fmincon options are set through the <strong>optimset</strong> that creates/alters optimization options structure. By default the following additional options are used:</dt><dd><ul class="simple">
+<li><p>MaxFunEvals = 1000000</p></li>
+<li><p>TolCon = 1.e-13</p></li>
+<li><p>TolFun = 1.e-13</p></li>
+<li><p>TolX = 1.e-13</p></li>
+<li><p>MaxIter = 10000</p></li>
+<li><p>Diagnostics = off</p></li>
+<li><p>DerivativeCheck = off</p></li>
+<li><p>GradObj = on, if the objective is set equal to ‘ssp’</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+<div class="section" id="unpack-lsrk">
+<h2><a class="toc-backref" href="#id5">unpack_lsrk</a><a class="headerlink" href="#unpack-lsrk" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">bhat</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">alpha</span><span class="p">,</span><span class="n">beta</span><span class="p">,</span><span class="n">gamma1</span><span class="p">,</span><span class="n">gamma2</span><span class="p">,</span><span class="n">gamma3</span><span class="p">,</span><span class="n">delta</span><span class="p">]</span><span class="o">=</span><span class="n">unpack_lsrk</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">class</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Extracts the coefficient arrays from the optimization vector.</p>
+<p>This function also returns the low-storage coefficients.</p>
+</div>
+<div class="section" id="check-rk-order">
+<h2><a class="toc-backref" href="#id6">check_RK_order</a><a class="headerlink" href="#check-rk-order" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">p</span> <span class="o">=</span> <span class="n">check_RK_order</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Determines order of a RK method, up to sixth order.</p>
+<p>For an s-stage method, input <span class="math notranslate nohighlight">\(A\)</span> should be a <span class="math notranslate nohighlight">\(s \times s\)</span> matrix;
+<span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(c\)</span> should be column vectors of length <span class="math notranslate nohighlight">\(s\)</span>.</p>
+</div>
+<div class="section" id="unpack-msrk">
+<h2><a class="toc-backref" href="#id7">unpack_msrk</a><a class="headerlink" href="#unpack-msrk" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">A</span><span class="p">,</span><span class="n">Ahat</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">bhat</span><span class="p">,</span><span class="n">D</span><span class="p">,</span><span class="n">theta</span><span class="p">]</span> <span class="o">=</span>  <span class="n">unpack_msrk</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">class</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Extract the coefficient arrays from the optimization vector</p>
+</div>
+<div class="section" id="errcoeff">
+<h2><a class="toc-backref" href="#id8">errcoeff</a><a class="headerlink" href="#errcoeff" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">D</span> <span class="o">=</span> <span class="n">errcoeff</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="simple">
+<dt><strong>Inputs</strong>:</dt><dd><ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(A\)</span>, <span class="math notranslate nohighlight">\(b\)</span>, <span class="math notranslate nohighlight">\(c\)</span> – Butcher tableau</p></li>
+<li><p><span class="math notranslate nohighlight">\(p\)</span>         – order of accuracy of the method</p></li>
+</ul>
+</dd>
+</dl>
+<p>Computes the norm of the vector of truncation error coefficients
+for the terms of order <span class="math notranslate nohighlight">\(p+1\)</span>:
+(elementary weight - 1/(density of the tree)/(symmetry of the tree)</p>
+<p>For now we just use Butcher’s approach.  We could alternatively use Albrecht’s.</p>
+</div>
+<div class="section" id="linear-constraints">
+<h2><a class="toc-backref" href="#id9">linear_constraints</a><a class="headerlink" href="#linear-constraints" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">Aeq</span><span class="p">,</span><span class="n">beq</span><span class="p">,</span><span class="n">lb</span><span class="p">,</span><span class="n">ub</span><span class="p">]</span> <span class="o">=</span> <span class="n">linear_constraints</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">class</span><span class="p">,</span><span class="n">objective</span><span class="p">,</span><span class="n">k</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This sets up:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>The linear constraints, corresponding to the consistency conditions
+<span class="math notranslate nohighlight">\(\sum_j b_j = 1\)</span> and <span class="math notranslate nohighlight">\(\sum_j a_{ij} = c_j\)</span>.</p></li>
+<li><p>The upper and lower bounds on the unknowns.  These are chosen
+somewhat arbitrarily, but usually aren’t important as long as
+they’re not too restrictive.</p></li>
+</ul>
+</div></blockquote>
+</div>
+<div class="section" id="set-n">
+<h2><a class="toc-backref" href="#id10">set_n</a><a class="headerlink" href="#set-n" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">n</span><span class="o">=</span><span class="n">set_n</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">class</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Set total number of decision variables</p>
+</div>
+<div class="section" id="order-conditions">
+<h2><a class="toc-backref" href="#id11">order_conditions</a><a class="headerlink" href="#order-conditions" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">tau</span> <span class="o">=</span> <span class="n">order_conditions</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">class</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">Aeq</span><span class="p">,</span><span class="n">beq</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This is just a small wrapper, used when solveorderconditions=1.</p>
+</div>
+<div class="section" id="oc-ksrk">
+<h2><a class="toc-backref" href="#id12">oc_ksrk</a><a class="headerlink" href="#oc-ksrk" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">coneq</span><span class="o">=</span> <span class="n">oc_ksrk</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">D</span><span class="p">,</span><span class="n">theta</span><span class="p">,</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Order conditions for multistep-RK methods.</p>
+<p>..warning:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Here</span> <span class="n">we</span> <span class="n">assume</span> <span class="n">a</span> <span class="n">certain</span> <span class="n">minimum</span> <span class="n">stage</span> <span class="n">order</span><span class="p">,</span>
+<span class="n">which</span> <span class="ow">is</span> <span class="n">necessarily</span> <span class="n">true</span> <span class="k">for</span> <span class="n">methods</span> <span class="k">with</span>
+<span class="n">strictly</span> <span class="n">positive</span> <span class="n">abscissae</span> <span class="p">(</span><span class="n">b</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span>
+<span class="n">This</span> <span class="n">assumption</span> <span class="n">dramatically</span> <span class="n">reduces</span> <span class="n">the</span>
+<span class="n">number</span> <span class="n">of</span> <span class="n">order</span> <span class="n">conditions</span> <span class="n">that</span> <span class="n">must</span> <span class="n">be</span>
+<span class="n">considered</span> <span class="k">for</span> <span class="n">high</span><span class="o">-</span><span class="n">order</span> <span class="n">methods</span><span class="o">.</span>
+<span class="n">For</span> <span class="n">methods</span> <span class="n">that</span> <span class="n">do</span> <span class="ow">not</span> <span class="n">satisfy</span> <span class="n">b</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">,</span> <span class="n">this</span>
+<span class="n">assumption</span> <span class="n">may</span> <span class="n">be</span> <span class="n">unnecessarily</span> <span class="n">restrictive</span><span class="o">.</span>
+</pre></div>
+</div>
+</div>
+<div class="section" id="write-field-writefid-name-value">
+<h2><a class="toc-backref" href="#id13">write_field(writeFid,name,value)</a><a class="headerlink" href="#write-field-writefid-name-value" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">write_field</span><span class="p">(</span><span class="n">writeFid</span><span class="p">,</span><span class="n">name</span><span class="p">,</span><span class="n">value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Utility function to write a single parameter and value.</p>
+</div>
+<div class="section" id="oc-albrecht">
+<h2><a class="toc-backref" href="#id14">oc_albrecht</a><a class="headerlink" href="#oc-albrecht" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">coneq</span><span class="o">=</span><span class="n">oc_albrecht</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Order conditions for SSP RK methods.</p>
+<p>This version is based on Albrecht’s approach.</p>
+</div>
+<div class="section" id="unpack-rk">
+<h2><a class="toc-backref" href="#id15">unpack_rk</a><a class="headerlink" href="#unpack-rk" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">unction</span> <span class="p">[</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">,</span><span class="n">Ahat</span><span class="p">,</span><span class="n">bhat</span><span class="p">,</span><span class="n">chat</span><span class="p">]</span><span class="o">=</span><span class="n">unpack_rk</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">class</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Extracts the coefficient arrays from the optimization vector.</p>
+<p>The coefficients are stored in a single vector x as:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="n">A</span> <span class="sa">b</span><span class="s1">&#39; c&#39;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>A is stored row-by-row.</p>
+<p>Low-storage methods are stored in other ways as detailed inline below.</p>
+</div>
+<div class="section" id="shuosher2butcher">
+<h2><a class="toc-backref" href="#id16">shuosher2butcher</a><a class="headerlink" href="#shuosher2butcher" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">A</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">c</span><span class="p">]</span><span class="o">=</span><span class="n">shuosher2butcher</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span><span class="n">beta</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Generate Butcher form of a Runge-Kutta method,
+given its Shu-Osher or modified Shu-Osher form.</p>
+<p>For an m-stage method, <span class="math notranslate nohighlight">\(\alpha\)</span> and <span class="math notranslate nohighlight">\(\beta\)</span> should be
+matrices of dimension <span class="math notranslate nohighlight">\((m+1) \times m\)</span>.</p>
+</div>
+<div class="section" id="nonlinear-constraints">
+<h2><a class="toc-backref" href="#id17">nonlinear_constraints</a><a class="headerlink" href="#nonlinear-constraints" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">con</span><span class="p">,</span><span class="n">coneq</span><span class="p">]</span><span class="o">=</span><span class="n">nonlinear_constraints</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">class</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">objective</span><span class="p">,</span><span class="n">poly_coeff_ind</span><span class="p">,</span><span class="n">poly_coeff_val</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">emb_poly_coeff_ind</span><span class="p">,</span><span class="n">emb_poly_coeff_val</span><span class="p">,</span><span class="n">constrain_emb_stability</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="simple">
+<dt>Impose nonlinear constraints:</dt><dd><ul class="simple">
+<li><p>if objective = ‘ssp’ : both order conditions and absolute monotonicity conditions</p></li>
+<li><p>if objective = ‘acc’ : order conditions</p></li>
+</ul>
+</dd>
+<dt>The input arguments are:</dt><dd><ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(x\)</span>: vector of the decision variables.  See unpack_rk.m for details about
+the order in which they are stored.</p></li>
+<li><p><em>class</em>: class of method to search (‘erk’ = explicit RK; ‘irk’ = implicit RK; ‘dirk’ = diagonally implicit RK; ‘sdirk’ = singly diagonally implicit RK; ‘2S’, ‘3S’, ‘2S*’, ‘3S*’ = low-storage formulations).</p></li>
+<li><p><span class="math notranslate nohighlight">\(s\)</span>:number of stages.</p></li>
+<li><p><span class="math notranslate nohighlight">\(p\)</span>: order of the RK scheme.</p></li>
+<li><p><em>objective</em>: objective function (‘ssp’ = maximize SSP coefficient; ‘acc’ = minimize leading truncation error coefficient).</p></li>
+<li><p><em>poly_coeff_ind</em>: index of the polynomial coefficients (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span>.</p></li>
+<li><p><em>poly_coeff_val</em>: values of the polynomial coefficients (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span> (tall-tree elementary weights).</p></li>
+<li><p><span class="math notranslate nohighlight">\(k\)</span>: Number of steps for multi-step, mlti-stage schemes.</p></li>
+<li><p><em>emb_poly_coeff_ind</em>: index of the polynomial coefficients of the embedded scheme (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span>.</p></li>
+<li><p><em>emb_poly_coeff_val</em>: values of the polynomial coefficients of the embedded scheme (<span class="math notranslate nohighlight">\(\beta_j\)</span>) for <span class="math notranslate nohighlight">\(j &gt; p\)</span> (tall-tree elementary weights).</p></li>
+</ul>
+</dd>
+<dt>The outputs are:</dt><dd><ul class="simple">
+<li><p><em>con</em>: inequality constraints, i.e. absolute monotonicity conditions if objective = ‘ssp’ or nothing if objective = ‘acc’</p></li>
+<li><p><em>coneq</em>: order conditions plus stability function coefficients constraints (tall-tree elementary weights)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Two forms of the order conditions are implemented: one based on <strong>Butcher’s
+approach</strong>, and one based on <strong>Albrecht’s approach</strong>. One or the other may lead
+to a more tractable optimization problem in some cases, but this has not been
+explored carefully. The Albrecht order conditions are implemented up to order 9, assuming
+a certain stage order, while the Butcher order conditions are implemented up to order 9 but
+do not assume anything about the stage order. Albrecht’s approach is used
+by default.</p>
+</div>
+<div class="section" id="rk-obj">
+<h2><a class="toc-backref" href="#id18">rk_obj</a><a class="headerlink" href="#rk-obj" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="p">[</span><span class="n">r</span><span class="p">,</span><span class="n">g</span><span class="p">]</span><span class="o">=</span><span class="n">rk_obj</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">class</span><span class="p">,</span><span class="n">s</span><span class="p">,</span><span class="n">p</span><span class="p">,</span><span class="n">objective</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Objective function for RK optimization.</p>
+<dl class="simple">
+<dt>The meaning of the input arguments is as follows:</dt><dd><ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(x\)</span>: vector of the unknowns.</p></li>
+<li><p>class: class of method to search (‘erk’ = explicit RK; ‘irk’ = implicit RK; ‘dirk’ = diagonally implicit RK; ‘sdirk’ = singly diagonally implicit RK; ‘2S’, ‘3S’, ‘2S*’, ‘3S*’ = low-storage formulations).</p></li>
+<li><p><span class="math notranslate nohighlight">\(s\)</span>:number of stages.</p></li>
+<li><p><span class="math notranslate nohighlight">\(p\)</span>: order of the RK scheme.</p></li>
+<li><p>objective: objective function (‘ssp’ = maximize SSP coefficient; ‘acc’ = minimize leading truncation error coefficient).</p></li>
+</ul>
+</dd>
+<dt>The meaning of the output arguments is as follows:</dt><dd><ul class="simple">
+<li><p>r: it is a scalar containing the radius of absolute monotonicity if objective = ‘ssp’ or the value of the leading truncation error coefficient if objective = ‘acc’.</p></li>
+<li><p>g: a vector containing the gradient of the objective function respect to the unknowns.  It is an array with all zero elements except for the last component which is equal to one if objective = ‘ssp’ or it is an empty array if objective = ‘acc’.</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/logo-RK-Opt.jpg" alt="Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">RK-Opt</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="rk-methods.html">Automated design of Runge-Kutta methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="started.html#testing-your-installation">Testing your installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="citing.html">Citing RK-Opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zreferences.html">References</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">RK-coeff-opt</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#oc-butcher">oc_butcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rk-opt">rk_opt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#unpack-lsrk">unpack_lsrk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-rk-order">check_RK_order</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#unpack-msrk">unpack_msrk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#errcoeff">errcoeff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#linear-constraints">linear_constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#set-n">set_n</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#order-conditions">order_conditions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#oc-ksrk">oc_ksrk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#write-field-writefid-name-value">write_field(writeFid,name,value)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#oc-albrecht">oc_albrecht</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#unpack-rk">unpack_rk</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#shuosher2butcher">shuosher2butcher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#nonlinear-constraints">nonlinear_constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rk-obj">rk_obj</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="am_radius-opt.html">am_radius-opt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="polyopt.html">polyopt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="RKtools.html">RKtools</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="zreferences.html" title="previous chapter">References</a></li>
+      <li>Next: <a href="am_radius-opt.html" title="next chapter">am_radius-opt</a></li>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" />
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2010-2020.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 3.1.2</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.11</a>
+      
+      |
+      <a href="_sources/RK-coeff-opt.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
