@@ -1,0 +1,348 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>pyclaw.state &mdash; PyClaw 1.0 documentation</title>
+    
+    <link rel="stylesheet" href="../../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../../about.html" />
+    <link rel="top" title="PyClaw 1.0 documentation" href="../../index.html" />
+    <link rel="up" title="Module code" href="../index.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+<li><a href="../../index.html">Contents </a>|</li>
+<li><a href="../../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="../index.html" accesskey="U">Module code</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <h1>Source code for pyclaw.state</h1><div class="highlight"><pre>
+<span class="c">#!/usr/bin/env python</span>
+<span class="c"># encoding: utf-8</span>
+<span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">Module containing all Pyclaw solution objects</span>
+
+<span class="sd">:Authors:</span>
+<span class="sd">    David I. Ketcheson -- Initial version (June 2011)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="kn">as</span> <span class="nn">np</span>
+
+<div class="viewcode-block" id="State"><a class="viewcode-back" href="../../state.html#pyclaw.state.State">[docs]</a><span class="k">class</span> <span class="nc">State</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    A PyClaw State object contains the current state on a particular patch,</span>
+<span class="sd">    including the unkowns q, the time t, and the auxiliary coefficients aux.</span>
+
+<span class="sd">    Both q and aux are initialized to None.  They cannot be accessed until</span>
+<span class="sd">    num_eqn and num_aux (respectively) are set.</span>
+
+<span class="sd">    :State Data:</span>
+<span class="sd">    </span>
+<span class="sd">        The arrays :attr:`q`, and :attr:`aux` have variable </span>
+<span class="sd">        extents based on the patch dimensions and the values of </span>
+<span class="sd">        :attr:`num_eqn` and :attr:`num_aux`.  Note that these are initialy set to </span>
+<span class="sd">        None and later set to appropriately sized empty numpy arrays when</span>
+<span class="sd">        :attr:`num_eqn` and :attr:`num_aux` are set.</span>
+<span class="sd"> </span>
+<span class="sd">    To instantiate a State, we first need a patch:</span>
+
+<span class="sd">        &gt;&gt;&gt; from clawpack import pyclaw</span>
+<span class="sd">        &gt;&gt;&gt; x = pyclaw.Dimension(&#39;x&#39;,0.,1.,100)</span>
+<span class="sd">        &gt;&gt;&gt; patch = pyclaw.Patch((x))</span>
+
+<span class="sd">    The arguments to the constructor are the patch, the number of equations,</span>
+<span class="sd">    and the number of auxiliary fields:</span>
+
+<span class="sd">        &gt;&gt;&gt; state = pyclaw.State(patch,3,2)</span>
+<span class="sd">        &gt;&gt;&gt; state.q.shape</span>
+<span class="sd">        (3, 100)</span>
+<span class="sd">        &gt;&gt;&gt; state.aux.shape</span>
+<span class="sd">        (2, 100)</span>
+<span class="sd">        &gt;&gt;&gt; state.t</span>
+<span class="sd">        0.0</span>
+
+<span class="sd">    Note that state.q and state.aux are initialized as empty arrays (not zeroed).</span>
+<span class="sd">    Additional parameters, such as scalar values that are used in the Riemann solver,</span>
+<span class="sd">    can be set using the dictionary state.problem_data.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="c"># ========== Property Definitions ========================================</span>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="State.num_eqn"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.num_eqn">[docs]</a>    <span class="k">def</span> <span class="nf">num_eqn</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of unknowns (components of q)&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;state.num_eqn has not been set.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="State.num_aux"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.num_aux">[docs]</a>    <span class="k">def</span> <span class="nf">num_aux</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of auxiliary fields&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mp</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of derived quantities&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+    <span class="nd">@mp.setter</span>
+<div class="viewcode-block" id="State.mp"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.mp">[docs]</a>    <span class="k">def</span> <span class="nf">mp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">mp</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;Cannot change state.mp after aux is initialized.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">p</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_array</span><span class="p">(</span><span class="n">mp</span><span class="p">)</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">grid</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mF</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of output functionals&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+    <span class="nd">@mF.setter</span>
+<div class="viewcode-block" id="State.mF"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.mF">[docs]</a>    <span class="k">def</span> <span class="nf">mF</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">mF</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;Cannot change state.mF after aux is initialized.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_array</span><span class="p">(</span><span class="n">mF</span><span class="p">)</span>
+
+    <span class="c"># ========== Class Methods ===============================================</span></div>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">geom</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_aux</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="kn">from</span> <span class="nn">clawpack.pyclaw</span> <span class="kn">import</span> <span class="n">geometry</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="n">geometry</span><span class="o">.</span><span class="n">Patch</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patch</span> <span class="o">=</span> <span class="n">geom</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="n">geometry</span><span class="o">.</span><span class="n">Domain</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patch</span> <span class="o">=</span> <span class="n">geom</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;&quot;&quot;A PyClaw State object must be initialized with</span>
+<span class="s">                             a PyClaw Patch object.&quot;&quot;&quot;</span><span class="p">)</span>
+
+        <span class="c"># ========== Attribute Definitions ===================================</span>
+        <span class="sd">r&quot;&quot;&quot;pyclaw.Patch.patch - The patch this state lives on&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p</span>   <span class="o">=</span> <span class="bp">None</span>
+        <span class="sd">r&quot;&quot;&quot;(ndarray(mp,...)) - Cell averages of derived quantities.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">F</span>   <span class="o">=</span> <span class="bp">None</span>
+        <span class="sd">r&quot;&quot;&quot;(ndarray(mF,...)) - Cell averages of output functional densities.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="sd">r&quot;&quot;&quot;(dict) - Dictionary of global values for this patch, </span>
+<span class="sd">            ``default = {}``&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="o">=</span><span class="mf">0.</span>
+        <span class="sd">r&quot;&quot;&quot;(float) - Current time represented on this patch, </span>
+<span class="sd">            ``default = 0.0``&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">index_capa</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">q</span>   <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_array</span><span class="p">(</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_array</span><span class="p">(</span><span class="n">num_aux</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="s">&quot;PyClaw State object</span><span class="se">\n</span><span class="s">&quot;</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;Patch dimensions: </span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_cells_global</span><span class="p">)</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;Time  t=</span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;Number of conserved quantities: </span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;Number of auxiliary fields: </span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">aux</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span> <span class="o">!=</span> <span class="p">{}:</span>
+            <span class="n">output</span> <span class="o">+=</span> <span class="s">&quot;problem_data: &quot;</span><span class="o">+</span><span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span><span class="o">.</span><span class="n">__str__</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">output</span>
+
+<div class="viewcode-block" id="State.is_valid"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.is_valid">[docs]</a>    <span class="k">def</span> <span class="nf">is_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Checks to see if this state is valid</span>
+<span class="sd">        </span>
+<span class="sd">        The state is declared valid based on the following criteria:</span>
+<span class="sd">            - :attr:`q` is not None</span>
+<span class="sd">            - :attr:`num_eqn` &gt; 0</span>
+<span class="sd">            </span>
+<span class="sd">        A debug logger message will be sent documenting exactly what was not </span>
+<span class="sd">        valid.</span>
+<span class="sd">            </span>
+<span class="sd">        :Output:</span>
+<span class="sd">         - (bool) - True if valid, false otherwise.</span>
+<span class="sd">        </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">import</span> <span class="nn">logging</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="bp">True</span>
+        <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s">&#39;solution&#39;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="s">&#39;F_CONTIGUOUS&#39;</span><span class="p">]:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s">&#39;q array is not Fortran contiguous.&#39;</span><span class="p">)</span>
+            <span class="n">valid</span> <span class="o">=</span> <span class="bp">False</span>
+        <span class="k">return</span> <span class="n">valid</span>
+ </div>
+<div class="viewcode-block" id="State.set_cparam"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.set_cparam">[docs]</a>    <span class="k">def</span> <span class="nf">set_cparam</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">fortran_module</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Set the variables in fortran_module.cparam to the corresponding values in</span>
+<span class="sd">        patch.problem_data.  This is the mechanism for passing scalar variables to the</span>
+<span class="sd">        Fortran Riemann solvers; cparam must be defined as a common block in the</span>
+<span class="sd">        Riemann solver.</span>
+
+<span class="sd">        This function should be called from solver.setup().  This seems like a fragile</span>
+<span class="sd">        interdependency between solver and patch; perhaps problem_data should belong</span>
+<span class="sd">        to solver instead of state.</span>
+
+<span class="sd">        This function also checks that the set of variables defined in cparam </span>
+<span class="sd">        all appear in problem_data.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">fortran_module</span><span class="p">,</span><span class="s">&#39;cparam&#39;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="nb">dir</span><span class="p">(</span><span class="n">fortran_module</span><span class="o">.</span><span class="n">cparam</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+                <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;&quot;&quot;Some required value(s) in the cparam common </span>
+<span class="s">                                   block in the Riemann solver have not been </span>
+<span class="s">                                   set in problem_data.&quot;&quot;&quot;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">global_var_name</span><span class="p">,</span><span class="n">global_var_value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span><span class="o">.</span><span class="n">iteritems</span><span class="p">():</span> 
+                <span class="nb">setattr</span><span class="p">(</span><span class="n">fortran_module</span><span class="o">.</span><span class="n">cparam</span><span class="p">,</span><span class="n">global_var_name</span><span class="p">,</span><span class="n">global_var_value</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="State.set_num_ghost"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.set_num_ghost">[docs]</a>    <span class="k">def</span> <span class="nf">set_num_ghost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Virtual routine (does nothing).  Overridden in the parallel class.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">pass</span>
+
+</div>
+<div class="viewcode-block" id="State.set_q_from_qbc"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.set_q_from_qbc">[docs]</a>    <span class="k">def</span> <span class="nf">set_q_from_qbc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">qbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Set the value of q using the array qbc. for PetSolver, this</span>
+<span class="sd">        involves setting qbc as the local vector array then perform</span>
+<span class="sd">        a local to global communication. </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="n">patch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span>
+        <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Assumption (1 &lt;= num_dim &lt;= 3) violated.&quot;</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="State.get_qbc_from_q"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.get_qbc_from_q">[docs]</a>    <span class="k">def</span> <span class="nf">get_qbc_from_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">whichvec</span><span class="p">,</span><span class="n">qbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Fills in the interior of qbc (local vector) by copying q (global vector) to it.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">num_dim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span>
+        
+        <span class="k">if</span> <span class="n">whichvec</span> <span class="o">==</span> <span class="s">&#39;q&#39;</span><span class="p">:</span>
+            <span class="n">q</span>    <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span>
+        <span class="k">elif</span> <span class="n">whichvec</span> <span class="o">==</span> <span class="s">&#39;aux&#39;</span><span class="p">:</span>
+            <span class="n">q</span>    <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span>
+
+        <span class="k">if</span> <span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span>
+        <span class="k">elif</span> <span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span>
+        <span class="k">elif</span> <span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span> <span class="o">=</span> <span class="n">q</span>
+
+        <span class="k">return</span> <span class="n">qbc</span>
+
+    <span class="c"># ========== Copy functionality ==========================================</span></div>
+    <span class="k">def</span> <span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        
+        
+    <span class="k">def</span> <span class="nf">__deepcopy__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">memo</span><span class="o">=</span><span class="p">{}):</span>
+        <span class="kn">import</span> <span class="nn">copy</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__class__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="p">),</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_aux</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">__init__</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="p">),</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_aux</span><span class="p">)</span>
+        
+        <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="p">(</span><span class="s">&#39;t&#39;</span><span class="p">):</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="n">attr</span><span class="p">,</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">attr</span><span class="p">)))</span>
+        
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">aux</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">problem_data</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span> <span class="nf">sum_F</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">i</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">F</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="o">...</span><span class="p">]))</span>
+
+    <span class="k">def</span> <span class="nf">new_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dof</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">dof</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span> <span class="k">return</span> <span class="bp">None</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">dof</span><span class="p">]</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span><span class="n">order</span><span class="o">=</span><span class="s">&#39;F&#39;</span><span class="p">)</span>
+
+<div class="viewcode-block" id="State.get_q_global"><a class="viewcode-back" href="../../state.html#pyclaw.state.State.get_q_global">[docs]</a>    <span class="k">def</span> <span class="nf">get_q_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Returns a copy of the global q array</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</div></div>
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="kn">import</span> <span class="nn">doctest</span>
+    <span class="n">doctest</span><span class="o">.</span><span class="n">testmod</span><span class="p">()</span>
+</pre></div>
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.1.3.
+    </div>
+  </body>
+</html>

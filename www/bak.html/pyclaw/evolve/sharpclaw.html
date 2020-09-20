@@ -1,0 +1,159 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>SharpClaw Solvers &mdash; PyClaw v1.0 documentation</title>
+    <link rel="stylesheet" href="../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../_static/jquery.js"></script>
+    <script type="text/javascript" src="../_static/underscore.js"></script>
+    <script type="text/javascript" src="../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="top" title="PyClaw v1.0 documentation" href="../index.html" />
+    <link rel="up" title="Pyclaw Solvers" href="solvers.html" />
+    <link rel="next" title="Pyclaw Limiters" href="limiters.html" />
+    <link rel="prev" title="Pyclaw Classic Clawpack Solvers" href="clawpack.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="limiters.html" title="Pyclaw Limiters"
+             accesskey="N">next</a> |</li>
+        <li class="right" >
+          <a href="clawpack.html" title="Pyclaw Classic Clawpack Solvers"
+             accesskey="P">previous</a> |</li>
+<li><a href="../index.html">Contents </a>|</li>
+<li><a href="../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="solvers.html" accesskey="U">Pyclaw Solvers</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <div class="section" id="sharpclaw-solvers">
+<span id="id1"></span><h1>SharpClaw Solvers<a class="headerlink" href="#sharpclaw-solvers" title="Permalink to this headline">¶</a></h1>
+<p>The SharpClaw solvers are a collection of solvers that contain the
+functionality of the Fortran code SharpClaw, developed in David Ketcheson&#8217;s
+thesis.  The 1D SharpClaw solver contains a pure Python implementation as
+well as a wrapped Fortran version.  The 2D solver is in progress but not
+available yet.  The SharpClaw solvers provide an interface similar to that
+of the classic Clawpack solvers, but with a few different options.
+The superclass solvers are not meant
+to be used separately but are there to provide common routines for all the
+Clawpack solvers.  Please refer to each of the inherited classes for more info
+about the methods and attributes they provide each class.  The inheritance
+structure is:</p>
+<p class="graphviz">
+digraph inheritance0e0fca69a5 {
+rankdir=TB;
+fontsize=12;
+splines=&quot;true&quot;;
+penwidth=100;
+size=&quot;8.0, 12.0&quot;;
+  &quot;pyclaw.sharpclaw.sharpclaw.SharpClawSolver1D&quot; [shape=box3d,fontname=Vera Sans, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans,fontsize=12,fillcolor=gray,color=black,style=filled,height=0.25];
+  &quot;pyclaw.sharpclaw.sharpclaw.SharpClawSolver&quot; -&gt; &quot;pyclaw.sharpclaw.sharpclaw.SharpClawSolver1D&quot; [arrowsize=0.5,style=&quot;setlinewidth(0.5)&quot;];
+  &quot;pyclaw.solver.Solver&quot; [shape=box3d,URL=&quot;solver.html#pyclaw.solver.Solver&quot;,fontname=Vera Sans, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans,fontsize=12,fillcolor=gray,color=black,style=filled,height=0.25];
+  &quot;pyclaw.sharpclaw.sharpclaw.SharpClawSolver&quot; [shape=box3d,fontname=Vera Sans, DejaVu Sans, Liberation Sans, Arial, Helvetica, sans,fontsize=12,fillcolor=gray,color=black,style=filled,height=0.25];
+  &quot;pyclaw.solver.Solver&quot; -&gt; &quot;pyclaw.sharpclaw.sharpclaw.SharpClawSolver&quot; [arrowsize=0.5,style=&quot;setlinewidth(0.5)&quot;];
+}
+</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field"><th class="field-name">Example:</th><td class="field-body">This is a simple example of how to instantiate and evolve a solution to a
+later time <span class="math">\(\text{t_end}\)</span> using the linearized 1d acoustics Riemann solver</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-python"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">pyclaw</span> <span class="kn">import</span> <span class="n">SharpClawSolver1D</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solver</span> <span class="o">=</span> <span class="n">SharpClawSolver1D</span><span class="p">()</span>           <span class="c"># Instantiate a default, 1d solver</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">solver</span><span class="o">.</span><span class="n">evolve_to_time</span><span class="p">(</span><span class="n">solution</span><span class="p">,</span><span class="n">t_end</span><span class="p">)</span>  <span class="c"># Evolve the solution to t_end </span>
+</pre></div>
+</div>
+<div class="section" id="module-pyclaw.sharpclaw">
+<span id="pyclaw-sharpclaw"></span><h2><a class="reference internal" href="#module-pyclaw.sharpclaw" title="pyclaw.sharpclaw"><tt class="xref py py-mod docutils literal"><span class="pre">pyclaw.sharpclaw</span></tt></a><a class="headerlink" href="#module-pyclaw.sharpclaw" title="Permalink to this headline">¶</a></h2>
+</div>
+</div>
+
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../index.html">
+              <img class="logo" src="../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+  <h3><a href="../index.html">Table Of Contents</a></h3>
+  <ul>
+<li><a class="reference internal" href="#">SharpClaw Solvers</a><ul>
+<li><a class="reference internal" href="#module-pyclaw.sharpclaw"><tt class="docutils literal"><span class="pre">pyclaw.sharpclaw</span></tt></a></li>
+</ul>
+</li>
+</ul>
+
+  <h4>Previous topic</h4>
+  <p class="topless"><a href="clawpack.html"
+                        title="previous chapter">Pyclaw Classic Clawpack Solvers</a></p>
+  <h4>Next topic</h4>
+  <p class="topless"><a href="limiters.html"
+                        title="next chapter">Pyclaw Limiters</a></p>
+  <h3>This Page</h3>
+  <ul class="this-page-menu">
+    <li><a href="../_sources/evolve/sharpclaw.txt"
+           rel="nofollow">Show Source</a></li>
+  </ul>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../search.html" method="get">
+      <input type="text" name="q" size="18" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.0.7.
+    </div>
+  </body>
+</html>

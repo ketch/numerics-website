@@ -1,0 +1,88 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+	<meta name="description" content="Website of the Numerical Mathematics Group at KAUST" />
+	<meta name="keywords" content="numerical,mathematics,KAUST,Ketcheson" />
+	<meta name="author" content="David Ketcheson / Original design by andreasviklund.com" />
+	<link rel="stylesheet" type="text/css" href="/variant-multi.css" title="Variant Multi" media="all" />
+	<title>KAUST Numerical Mathematics Group</title>
+</head>
+
+<body>
+<div id="container980"><!-- Use"containerfull" for 100% width. For fixed width, use "container980", "container760" or "container600" (the number is the layout width in pixels). -->
+	<div id="header">
+		<h1><a href="/index.html">The Numerical Mathematics Group</a></h1>
+		<h2>@KAUST</h2>
+	</div>
+	<div id="menu"> 
+		<ul>     
+			<li><a href="/index.html">Home</a></li>
+			<li><a href="/people.html">People</a></li>
+			<li><a class="current" href="/research.html">Research</a></li>
+			<li><a href="/publications.html">Publications</a></li>
+			<li><a href="/software.html">Software</a></li>
+			<li><a href="/openings.html">Open Positions</a></li>
+		</ul>
+	</div>
+	
+
+	<div id="main">
+		<div id="content">
+			<h2>Research</h2>
+			<p>The development of new strategies and methods to solve ordinary and partial differential equations and their application to wave propagation problems are central to our interests. Our group includes researchers with backgrounds in mathematics, physics and mechanical engineering, and partners with other groups in application areas including photonics, seismics, and combustion.  Thus our research spans a range of disciplines, while remaining rooted in applied mathematics.  A few of our current and recent research thrusts are highlighted below.</p>
+		
+			
+			
+			<h3>Optimization of time integrators</h3>
+			<p>The method of lines is a popular and effective approach to high order accurate solution of time-dependent PDEs. The time integration is typically achieved by use of multistage (e.g. Runge-Kutta) or linear multistep methods. Because of the large number of ODEs involved, this integration is expensive both in terms of computation and memory. These issues are critical when high order accurate discretizations (e.g. spectral methods, WENO method, DG method, etc.) are used for the discretization of the spatial derivatives. Our goal in this area is to develop stable methods that are computationally efficient and make efficient use of limited computer memory, by developing schemes that are optimized for</p>
+				<ul>
+					<li>linear stability</li>
+					<li>strong stability preservation (or positivity preservation)</li>
+					<li>accuracy</li>
+					<li>minimal storage requirements</li>
+				</ul>
+			<p>Matrix-free explicit methods can be high-order accurate, simple to implement, and inexpensive in terms of computational cost per time step. However, they are subject to stringent CFL stability limitations.  		Even for wave applications, if the resolution of all temporal scales is not required, or if the mesh is highly non-uniform or anisotropic, the CFL condition may be overly restrictive.  Furthermore, spatially high order methods lead to systems of ODEs that become stiffer as the order of the method increases.
+These considerations suggest that implicit time integration schemes may be advantageous in such applications.   However, for nonlinear wave applications, high order accurate methods typically lead to oscillatory solutions when used with large time steps.  We are developing <a href="/papers/dwrk2011/downwind_ssp.html">a new class of implicit SSP Runge-Kutta schemes</a> that offer the potential to overcome this difficulty.</p> 
+
+
+				
+			<h3>Nonlinear waves in heterogeneous materials</h3>
+				<p>Solutions of systems of nonlinear first-order hyperbolic PDEs with uniform coefficients are relatively
+				well understood; in particular, their long-term behavior is characterized by shock formation
+				and entropy decay.  Solutions of hyperbolic systems with spatially varying coefficients
+				exhibit qualitatively different behavior, including 
+				<a href="/papers/quezada-thesis/quezada-thesis.html">solitary wave formation</a> and 
+				<a href='http://arxiv.org/abs/1105.2892'>shock suppression</a>.
+				We are studying these behaviors for elastic, electromagnetic, and shallow water waves
+				in structured and random media.  We are developing new understanding of these behaviors
+				based on numerical simulations and homogenization theory.</p>
+			
+				<h3>Numerical Software Development</h3>
+				<p>In order for new numerical algorithms to have impact, they must be implemented in software
+			that is both easy to use and powerful enough to solve interesting problems.  Computational science
+			software development is an integral part of our research.  For more information, see our
+			<a href="/software.html">software page</a>.
+				
+								
+			</ul>
+			<hr />
+
+			
+			
+
+
+			</div>
+			<div class="clear">&nbsp;</div>
+		</div>
+		<div class="clear">&nbsp;</div>
+	</div>
+
+
+	<div id="credits">
+		<p>&copy; 2011 David Ketcheson and Matteo Parsani<br />
+		<span class="small">Site design based on a template from <a href="http://andreasviklund.com/">Andreas Viklund</a></span></p>
+	</div>  
+</div>
+</body>
+</html>

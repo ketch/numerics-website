@@ -1,0 +1,506 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>pyclaw.io.ascii &mdash; PyClaw 1.0 documentation</title>
+    
+    <link rel="stylesheet" href="../../../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../../../_static/pygments.css" type="text/css" />
+    
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../../../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../../../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../../../about.html" />
+    <link rel="top" title="PyClaw 1.0 documentation" href="../../../index.html" />
+    <link rel="up" title="Module code" href="../../index.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+<li><a href="../../../index.html">Contents </a>|</li>
+<li><a href="../../../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="../../index.html" accesskey="U">Module code</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <h1>Source code for pyclaw.io.ascii</h1><div class="highlight"><pre>
+<span class="c">#!/usr/bin/env python</span>
+<span class="c"># encoding: utf-8</span>
+<span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">Routines for reading and writing an ascii output file</span>
+
+<span class="sd">:Authors:</span>
+<span class="sd">    Kyle T. Mandli (2008-02-07) Initial version</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="c"># ============================================================================</span>
+<span class="c">#      Copyright (C) 2008 Kyle T. Mandli &lt;mandli@amath.washington.edu&gt;</span>
+<span class="c">#</span>
+<span class="c">#  Distributed under the terms of the Berkeley Software Distribution (BSD) </span>
+<span class="c">#  license</span>
+<span class="c">#                     http://www.opensource.org/licenses/</span>
+<span class="c"># ============================================================================</span>
+
+<span class="kn">import</span> <span class="nn">os</span><span class="o">,</span><span class="nn">sys</span>
+<span class="kn">import</span> <span class="nn">logging</span>
+
+<span class="kn">from</span> <span class="nn">..util</span> <span class="kn">import</span> <span class="n">read_data_line</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s">&#39;io&#39;</span><span class="p">)</span>
+
+<div class="viewcode-block" id="write_ascii"><a class="viewcode-back" href="../../../io.html#pyclaw.io.ascii.write_ascii">[docs]</a><span class="k">def</span> <span class="nf">write_ascii</span><span class="p">(</span><span class="n">solution</span><span class="p">,</span><span class="n">frame</span><span class="p">,</span><span class="n">path</span><span class="p">,</span><span class="n">file_prefix</span><span class="o">=</span><span class="s">&#39;fort&#39;</span><span class="p">,</span><span class="n">write_aux</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+                    <span class="n">options</span><span class="o">=</span><span class="p">{},</span><span class="n">write_p</span><span class="o">=</span><span class="bp">False</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Write out ascii data file</span>
+<span class="sd">    </span>
+<span class="sd">    Write out an ascii file formatted identical to the fortran clawpack files</span>
+<span class="sd">    including writing out fort.t, fort.q, and fort.aux if necessary.  Note</span>
+<span class="sd">    that there are some parameters that assumed to be the same for every patch</span>
+<span class="sd">    in this format which is not necessarily true for the actual data objects.</span>
+<span class="sd">    Make sure that if you use this output format that all of you patchs share</span>
+<span class="sd">    the appropriate values of num_dim, num_eqn, num_aux, and t.  Only supports up to</span>
+<span class="sd">    3 dimensions.</span>
+<span class="sd">    </span>
+<span class="sd">    :Input:</span>
+<span class="sd">     - *solution* - (:class:`~pyclaw.solution.Solution`) Pyclaw object to be </span>
+<span class="sd">       output.</span>
+<span class="sd">     - *frame* - (int) Frame number</span>
+<span class="sd">     - *path* - (string) Root path</span>
+<span class="sd">     - *file_prefix* - (string) Prefix for the file name.  ``default = &#39;fort&#39;``</span>
+<span class="sd">     - *write_aux* - (bool) Boolean controlling whether the associated </span>
+<span class="sd">       auxiliary array should be written out.  ``default = False``</span>
+<span class="sd">     - *options* - (dict) Dictionary of optional arguments dependent on </span>
+<span class="sd">       the format being written.  ``default = {}``</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c"># Create file name</span>
+        <span class="n">file_name</span> <span class="o">=</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.t</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="p">(</span><span class="n">file_prefix</span><span class="p">,</span><span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="n">file_name</span><span class="p">),</span><span class="s">&#39;w&#39;</span><span class="p">)</span>
+        
+        <span class="c"># Header for fort.txxxx file</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">     time</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">solution</span><span class="o">.</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  num_eqn</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">solution</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  nstates</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="p">))</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  num_aux</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">solution</span><span class="o">.</span><span class="n">num_aux</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  num_dim</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">solution</span><span class="o">.</span><span class="n">domain</span><span class="o">.</span><span class="n">num_dim</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        
+        <span class="c"># Open fort.qxxxx for writing</span>
+        <span class="n">file_name</span> <span class="o">=</span> <span class="s">&#39;fort.q</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+        <span class="n">q_file</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="n">file_name</span><span class="p">),</span><span class="s">&#39;w&#39;</span><span class="p">)</span>
+        
+        <span class="c"># If num_aux != 0 then we open up a file to write it out as well</span>
+        <span class="k">if</span> <span class="n">solution</span><span class="o">.</span><span class="n">num_aux</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">write_aux</span><span class="p">:</span>
+            <span class="n">file_name</span> <span class="o">=</span> <span class="s">&#39;fort.a</span><span class="si">%s</span><span class="s">&#39;</span> <span class="o">%</span> <span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+            <span class="n">aux_file</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="n">file_name</span><span class="p">),</span><span class="s">&#39;w&#39;</span><span class="p">)</span>
+        
+        <span class="c"># for i in range(0,len(solution.patchs)):</span>
+        <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
+            <span class="n">patch</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">patch</span>
+            <span class="c"># Header for fort.qxxxx file</span>
+            <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  patch_number</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">)</span>
+            <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  AMR_level</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">patch</span><span class="o">.</span><span class="n">level</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  m</span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">num_cells</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">     </span><span class="si">%s</span><span class="s">low</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">     d</span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">delta</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+            
+            <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">)</span>
+            
+            <span class="c"># Write data from q</span>
+            <span class="k">if</span> <span class="n">write_p</span><span class="p">:</span>
+                <span class="n">q</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">p</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">q</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">q</span>
+
+            <span class="n">dims</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span>
+            <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                        <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">])</span>
+                    <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                            <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">j</span><span class="p">])</span>
+                        <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                    <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                                <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">j</span><span class="p">,</span><span class="n">l</span><span class="p">])</span>
+                            <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                    <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                <span class="n">q_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Dimension Exception in writing fort file.&quot;</span><span class="p">)</span>
+            
+            <span class="k">if</span> <span class="n">state</span><span class="o">.</span><span class="n">num_aux</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">write_aux</span><span class="p">:</span>
+                <span class="n">aux</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">aux</span>
+                
+                <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  patch_number</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">)</span>
+                <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  AMR_level</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">patch</span><span class="o">.</span><span class="n">level</span><span class="p">)</span>
+                
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%5i</span><span class="s">                  m</span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">num_cells</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">     </span><span class="si">%s</span><span class="s">low</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">lower</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">     d</span><span class="si">%s</span><span class="se">\n</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">delta</span><span class="p">,</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+
+                <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">)</span>
+                <span class="n">dims</span> <span class="o">=</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span>
+                <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                            <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">])</span>
+                        <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                                <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">j</span><span class="p">])</span>
+                            <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>    
+                        <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">dims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                                <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                                    <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&quot;</span><span class="si">%18.8e</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">k</span><span class="p">,</span><span class="n">j</span><span class="p">,</span><span class="n">l</span><span class="p">])</span>
+                                <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+                            <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>    
+                        <span class="n">aux_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s">&#39;</span><span class="se">\n</span><span class="s">&#39;</span><span class="p">)</span>
+    
+        <span class="n">q_file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">state</span><span class="o">.</span><span class="n">num_aux</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">write_aux</span><span class="p">:</span>
+            <span class="n">aux_file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">IOError</span><span class="p">,</span> <span class="p">(</span><span class="n">errno</span><span class="p">,</span> <span class="n">strerror</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;Error writing file: </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="n">file_name</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;I/O error(</span><span class="si">%s</span><span class="s">): </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">errno</span><span class="p">,</span> <span class="n">strerror</span><span class="p">))</span>
+        <span class="k">raise</span> 
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;Unexpected error:&quot;</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">exc_info</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">raise</span>
+</div>
+<div class="viewcode-block" id="read_ascii"><a class="viewcode-back" href="../../../io.html#pyclaw.io.ascii.read_ascii">[docs]</a><span class="k">def</span> <span class="nf">read_ascii</span><span class="p">(</span><span class="n">solution</span><span class="p">,</span><span class="n">frame</span><span class="p">,</span><span class="n">path</span><span class="o">=</span><span class="s">&#39;./&#39;</span><span class="p">,</span><span class="n">file_prefix</span><span class="o">=</span><span class="s">&#39;fort&#39;</span><span class="p">,</span><span class="n">read_aux</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+                <span class="n">options</span><span class="o">=</span><span class="p">{}):</span>
+    <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">    Read in a set of ascii formatted files</span>
+<span class="sd">    </span>
+<span class="sd">    This routine reads the ascii formatted files corresponding to the classic</span>
+<span class="sd">    clawpack format &#39;fort.txxxx&#39;, &#39;fort.qxxxx&#39;, and &#39;fort.axxxx&#39; or &#39;fort.aux&#39;</span>
+<span class="sd">    Note that the fort prefix can be changed.</span>
+<span class="sd">    </span>
+<span class="sd">    :Input:</span>
+<span class="sd">     - *solution* - (:class:`~pyclaw.solution.Solution`) Solution object to </span>
+<span class="sd">       read the data into.</span>
+<span class="sd">     - *frame* - (int) Frame number to be read in</span>
+<span class="sd">     - *path* - (string) Path to the current directory of the file</span>
+<span class="sd">     - *file_prefix* - (string) Prefix of the files to be read in.  </span>
+<span class="sd">       ``default = &#39;fort&#39;``</span>
+<span class="sd">     - *read_aux* (bool) Whether or not an auxillary file will try to be read </span>
+<span class="sd">       in.  ``default = False``</span>
+<span class="sd">     - *options* - (dict) Dictionary of optional arguments dependent on </span>
+<span class="sd">       the format being read in.  ``default = {}``</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    
+    <span class="kn">import</span> <span class="nn">numpy</span> <span class="kn">as</span> <span class="nn">np</span>
+
+    <span class="k">if</span> <span class="n">frame</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c"># Don&#39;t construct file names with negative frameno values.</span>
+        <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&quot;Frame &quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span> <span class="o">+</span> <span class="s">&quot; does not exist ***&quot;</span><span class="p">)</span>
+
+    <span class="c"># Construct path names</span>
+    <span class="n">base_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,)</span>
+    <span class="c"># t_fname = os.path.join(base_path, &#39;%s.t&#39; % file_prefix) + str(frame).zfill(4)</span>
+    <span class="n">q_fname</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.q&#39;</span> <span class="o">%</span> <span class="n">file_prefix</span><span class="p">)</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+
+    <span class="c"># Read in values from fort.t file:</span>
+    <span class="p">[</span><span class="n">t</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">nstates</span><span class="p">,</span><span class="n">num_aux</span><span class="p">,</span><span class="n">num_dim</span><span class="p">]</span> <span class="o">=</span> <span class="n">read_ascii_t</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">path</span><span class="p">,</span><span class="n">file_prefix</span><span class="p">)</span>
+
+    <span class="n">patches</span> <span class="o">=</span> <span class="p">[]</span>
+    
+    <span class="c"># Read in values from fort.q file:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">q_fname</span><span class="p">,</span><span class="s">&#39;r&#39;</span><span class="p">)</span>
+    
+        <span class="c"># Loop through every patch setting the appropriate information</span>
+        <span class="c"># for ng in range(len(solution.patchs)):</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">nstates</span><span class="p">):</span>
+        
+            <span class="c"># Read in base header for this patch</span>
+            <span class="n">patch_index</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+            <span class="n">level</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">num_dim</span><span class="p">))</span>
+            <span class="n">lower</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">num_dim</span><span class="p">))</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">num_dim</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">num_dim</span><span class="p">):</span>
+                <span class="n">n</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">num_dim</span><span class="p">):</span>
+                <span class="n">lower</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">num_dim</span><span class="p">):</span>
+                <span class="n">d</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        
+            <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+        
+            <span class="c"># Construct the patch</span>
+            <span class="c"># Since we do not have names here, we will construct the patch with</span>
+            <span class="c"># the assumed dimensions x,y,z</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s">&#39;x&#39;</span><span class="p">,</span><span class="s">&#39;y&#39;</span><span class="p">,</span><span class="s">&#39;z&#39;</span><span class="p">]</span>
+            <span class="n">dimensions</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="kn">import</span> <span class="nn">clawpack.pyclaw</span> <span class="kn">as</span> <span class="nn">pyclaw</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">num_dim</span><span class="p">):</span>
+                <span class="n">dimensions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">pyclaw</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Dimension</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">lower</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">lower</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">n</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">*</span><span class="n">d</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">n</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+            <span class="n">patch</span> <span class="o">=</span> <span class="n">pyclaw</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Patch</span><span class="p">(</span><span class="n">dimensions</span><span class="p">)</span>
+            <span class="n">state</span><span class="o">=</span> <span class="n">pyclaw</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">State</span><span class="p">(</span><span class="n">patch</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_aux</span><span class="p">)</span>
+            <span class="n">state</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">t</span>
+
+
+            <span class="c"># RJL 1/8/10:  Changed empty_aux to zeros_aux below so aux won&#39;t</span>
+            <span class="c"># be filled with random values if aux arrays not read in.  Would</span>
+            <span class="c"># like to delete this and initialize patch.aux only if it will be</span>
+            <span class="c"># read in below, but for some reason that doesn&#39;t work.</span>
+
+            <span class="k">if</span> <span class="n">num_aux</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>   
+                <span class="n">state</span><span class="o">.</span><span class="n">aux</span><span class="p">[:]</span><span class="o">=</span><span class="mf">0.</span>
+            
+            <span class="c"># Fill in q values</span>
+            <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+                    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">&lt;</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">:</span>
+                        <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                        <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                        <span class="n">state</span><span class="o">.</span><span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+            <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+                        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">&lt;</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">:</span>
+                            <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                            <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                            <span class="n">state</span><span class="o">.</span><span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+                    <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+            <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="n">l</span><span class="o">=</span><span class="p">[]</span>
+                            <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">:</span>
+                                <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                                <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">):</span>
+                                <span class="n">state</span><span class="o">.</span><span class="n">q</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">,</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+                        <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                    <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="s">&quot;Read only supported up to 3d.&quot;</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        
+            <span class="c"># Add AMR attributes:</span>
+            <span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span> <span class="o">=</span> <span class="n">patch_index</span>
+            <span class="n">patch</span><span class="o">.</span><span class="n">level</span> <span class="o">=</span> <span class="n">level</span>
+
+            <span class="c"># Add new patch to solution</span>
+            <span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+            <span class="n">patches</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span>
+        <span class="n">solution</span><span class="o">.</span><span class="n">domain</span> <span class="o">=</span> <span class="n">pyclaw</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Domain</span><span class="p">(</span><span class="n">patches</span><span class="p">)</span>
+            
+    <span class="k">except</span><span class="p">(</span><span class="ne">IOError</span><span class="p">):</span>
+        <span class="k">raise</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;File </span><span class="si">%s</span><span class="s"> was not able to be read.&quot;</span> <span class="o">%</span> <span class="n">q_fname</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+    <span class="c"># Read auxillary file if available and requested</span>
+    <span class="k">if</span> <span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_aux</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">read_aux</span><span class="p">:</span>
+        <span class="c"># Check for aux file</span>
+        <span class="n">fname1</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span><span class="s">&#39;</span><span class="si">%s</span><span class="s">.a&#39;</span> <span class="o">%</span> <span class="n">file_prefix</span><span class="p">)</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+        <span class="n">fname2</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span><span class="s">&#39;</span><span class="si">%s</span><span class="s">.a&#39;</span> <span class="o">%</span> <span class="n">file_prefix</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">fname1</span><span class="p">):</span>
+            <span class="n">fname</span> <span class="o">=</span> <span class="n">fname1</span>
+        <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">fname2</span><span class="p">):</span>
+            <span class="n">fname</span> <span class="o">=</span> <span class="n">fname2</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s">&quot;Unable to open auxillary file </span><span class="si">%s</span><span class="s"> or </span><span class="si">%s</span><span class="s">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">fname1</span><span class="p">,</span><span class="n">fname2</span><span class="p">))</span>
+            <span class="k">return</span>
+            
+        <span class="c"># Found a valid path, try to open and read it</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">fname</span><span class="p">,</span><span class="s">&#39;r&#39;</span><span class="p">)</span>
+            
+            <span class="c"># Read in aux file</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="p">)):</span>
+                <span class="c"># Fetch correct patch</span>
+                <span class="n">patch_index</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+                <span class="n">patch</span> <span class="o">=</span> <span class="n">solution</span><span class="o">.</span><span class="n">states</span><span class="p">[</span><span class="n">patch_index</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">patch</span>
+        
+                <span class="c"># These should match this patch already, raise exception otherwise</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)):</span>
+                    <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&quot;Patch level in aux file header did not match patch no </span><span class="si">%s</span><span class="s">.&quot;</span> <span class="o">%</span> <span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">num_cells</span> <span class="o">==</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)):</span>
+                        <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&quot;Dimension </span><span class="si">%s</span><span class="s">&#39;s n in aux file header did not match patch no </span><span class="si">%s</span><span class="s">.&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">lower</span> <span class="o">==</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;float&#39;</span><span class="p">)):</span>
+                        <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&quot;Dimension </span><span class="si">%s</span><span class="s">&#39;s lower in aux file header did not match patch no </span><span class="si">%s</span><span class="s">.&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">delta</span> <span class="o">==</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;float&#39;</span><span class="p">)):</span>
+                        <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="s">&quot;Dimension </span><span class="si">%s</span><span class="s">&#39;s d in aux file header did not match patch no </span><span class="si">%s</span><span class="s">.&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">dim</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="n">patch</span><span class="o">.</span><span class="n">patch_index</span><span class="p">))</span>
+
+                <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+        
+                <span class="c"># Read in auxillary array</span>
+                <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+                        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">&lt;</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">:</span>
+                            <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                            <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                            <span class="n">state</span><span class="o">.</span><span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+                <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+                            <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">&lt;</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">:</span>
+                                <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                                <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                            <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                                <span class="n">state</span><span class="o">.</span><span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+                        <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">patch</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">num_cells</span><span class="p">):</span>
+                                <span class="n">l</span> <span class="o">=</span> <span class="p">[]</span>
+                                <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">l</span><span class="p">)</span><span class="o">&lt;</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">:</span>
+                                    <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                                    <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+                                <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">xrange</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">num_aux</span><span class="p">):</span>
+                                    <span class="n">state</span><span class="o">.</span><span class="n">aux</span><span class="p">[</span><span class="n">m</span><span class="p">,</span><span class="n">i</span><span class="p">,</span><span class="n">j</span><span class="p">,</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">l</span><span class="p">[</span><span class="n">m</span><span class="p">])</span>
+                            <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                        <span class="n">blank</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="s">&quot;Read aux only up to 3d is supported.&quot;</span><span class="p">)</span>
+                    <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Read aux only up to 3d is supported.&quot;</span><span class="p">)</span>
+        <span class="k">except</span><span class="p">(</span><span class="ne">IOError</span><span class="p">):</span>
+            <span class="k">raise</span>
+        <span class="k">except</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;File </span><span class="si">%s</span><span class="s"> was not able to be read.&quot;</span> <span class="o">%</span> <span class="n">q_fname</span><span class="p">)</span>
+            <span class="k">raise</span>
+            
+            </div>
+<div class="viewcode-block" id="read_ascii_t"><a class="viewcode-back" href="../../../io.html#pyclaw.io.ascii.read_ascii_t">[docs]</a><span class="k">def</span> <span class="nf">read_ascii_t</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span><span class="n">path</span><span class="o">=</span><span class="s">&#39;./&#39;</span><span class="p">,</span><span class="n">file_prefix</span><span class="o">=</span><span class="s">&#39;fort&#39;</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;Read only the fort.t file and return the data</span>
+<span class="sd">    </span>
+<span class="sd">    :Input:</span>
+<span class="sd">     - *frame* - (int) Frame number to be read in</span>
+<span class="sd">     - *path* - (string) Path to the current directory of the file</span>
+<span class="sd">     - *file_prefix* - (string) Prefix of the files to be read in.  </span>
+<span class="sd">       ``default = &#39;fort&#39;``</span>
+<span class="sd">     </span>
+<span class="sd">    :Output:</span>
+<span class="sd">     - (list) List of output variables</span>
+<span class="sd">     - *t* - (int) Time of frame</span>
+<span class="sd">     - *num_eqn* - (int) Number of equations in the frame</span>
+<span class="sd">     - *nstates* - (int) Number of states</span>
+<span class="sd">     - *num_aux* - (int) Auxillary value in the frame</span>
+<span class="sd">     - *num_dim* - (int) Number of dimensions in q and aux</span>
+<span class="sd">    </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">base_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span> <span class="s">&#39;</span><span class="si">%s</span><span class="s">.t&#39;</span> <span class="o">%</span> <span class="n">file_prefix</span><span class="p">)</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="o">.</span><span class="n">zfill</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s">&quot;Opening </span><span class="si">%s</span><span class="s"> file.&quot;</span> <span class="o">%</span> <span class="n">path</span><span class="p">)</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="s">&#39;r&#39;</span><span class="p">)</span>
+        
+        <span class="n">t</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="n">num_eqn</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+        <span class="n">nstates</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+        <span class="n">num_aux</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+        <span class="n">num_dim</span> <span class="o">=</span> <span class="n">read_data_line</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="nb">type</span><span class="o">=</span><span class="s">&#39;int&#39;</span><span class="p">)</span>
+        
+        <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">except</span><span class="p">(</span><span class="ne">IOError</span><span class="p">):</span>
+        <span class="k">raise</span>
+    <span class="k">except</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s">&quot;File &quot;</span> <span class="o">+</span> <span class="n">path</span> <span class="o">+</span> <span class="s">&quot; should contain t, num_eqn, nstates, num_aux, num_dim&quot;</span><span class="p">)</span>
+        <span class="k">print</span> <span class="s">&quot;File &quot;</span> <span class="o">+</span> <span class="n">path</span> <span class="o">+</span> <span class="s">&quot; should contain t, num_eqn, nstates, num_aux, num_dim&quot;</span>
+        <span class="k">raise</span>
+        
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">nstates</span><span class="p">,</span><span class="n">num_aux</span><span class="p">,</span><span class="n">num_dim</span></div>
+</pre></div>
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../../index.html">
+              <img class="logo" src="../../../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.1.3.
+    </div>
+  </body>
+</html>

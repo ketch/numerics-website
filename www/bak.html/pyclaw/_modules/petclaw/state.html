@@ -1,0 +1,411 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    
+    <title>petclaw.state &mdash; PyClaw v1.0 documentation</title>
+    <link rel="stylesheet" href="../../_static/default.css" type="text/css" />
+    <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+    <script type="text/javascript">
+      var DOCUMENTATION_OPTIONS = {
+        URL_ROOT:    '../../',
+        VERSION:     '1.0',
+        COLLAPSE_INDEX: false,
+        FILE_SUFFIX: '.html',
+        HAS_SOURCE:  true
+      };
+    </script>
+    <script type="text/javascript" src="../../_static/jquery.js"></script>
+    <script type="text/javascript" src="../../_static/underscore.js"></script>
+    <script type="text/javascript" src="../../_static/doctools.js"></script>
+    <script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../../_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="../../about.html" />
+    <link rel="top" title="PyClaw v1.0 documentation" href="../../index.html" />
+    <link rel="up" title="Module code" href="../index.html" /> 
+  </head>
+  <body>
+    <div class="related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="../../genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="../../py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+<li><a href="../../index.html">Contents </a>|</li>
+<li><a href="../../gallery/gallery_all.html">Gallery </a></li>
+
+          <li><a href="../index.html" accesskey="U">Module code</a> &raquo;</li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body">
+            
+  <h1>Source code for petclaw.state</h1><div class="highlight"><pre>
+<span class="kn">import</span> <span class="nn">clawpack.pyclaw</span>
+
+<div class="viewcode-block" id="State"><a class="viewcode-back" href="../../state.html#petclaw.state.State">[docs]</a><span class="k">class</span> <span class="nc">State</span><span class="p">(</span><span class="n">clawpack</span><span class="o">.</span><span class="n">pyclaw</span><span class="o">.</span><span class="n">State</span><span class="p">):</span>
+    <span class="sd">r&quot;&quot;&quot;  See the corresponding PyClaw class documentation.&quot;&quot;&quot;</span>
+
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="State.num_eqn"><a class="viewcode-back" href="../../state.html#petclaw.state.State.num_eqn">[docs]</a>    <span class="k">def</span> <span class="nf">num_eqn</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of unknowns (components of q)&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;state.num_eqn has not been set.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">dof</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mp</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of derived quantities (components of p)&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;state.mp has not been set.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span><span class="o">.</span><span class="n">dof</span>
+    <span class="nd">@mp.setter</span>
+<div class="viewcode-block" id="State.mp"><a class="viewcode-back" href="../../state.html#petclaw.state.State.mp">[docs]</a>    <span class="k">def</span> <span class="nf">mp</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">mp</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;You cannot change state.mp after p is initialized.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_DA</span><span class="p">(</span><span class="n">mp</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gpVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span><span class="o">.</span><span class="n">createGlobalVector</span><span class="p">()</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">mF</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of derived quantities (components of p)&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;state.mF has not been set.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span><span class="o">.</span><span class="n">dof</span>
+    <span class="nd">@mF.setter</span>
+<div class="viewcode-block" id="State.mF"><a class="viewcode-back" href="../../state.html#petclaw.state.State.mF">[docs]</a>    <span class="k">def</span> <span class="nf">mF</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">mF</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&#39;You cannot change state.mp after p is initialized.&#39;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_DA</span><span class="p">(</span><span class="n">mF</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span><span class="o">.</span><span class="n">createGlobalVector</span><span class="p">()</span>
+</div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="State.num_aux"><a class="viewcode-back" href="../../state.html#petclaw.state.State.num_aux">[docs]</a>    <span class="k">def</span> <span class="nf">num_aux</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;(int) - Number of auxiliary fields&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+        <span class="k">else</span><span class="p">:</span> <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span><span class="o">.</span><span class="n">dof</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">q</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Array to store solution (q) values.</span>
+
+<span class="sd">        Settting state.num_eqn automatically allocates space for q, as does</span>
+<span class="sd">        setting q itself.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="n">q</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">q</span>
+    <span class="nd">@q.setter</span>
+<div class="viewcode-block" id="State.q"><a class="viewcode-back" href="../../state.html#petclaw.state.State.q">[docs]</a>    <span class="k">def</span> <span class="nf">q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">val</span><span class="p">):</span>
+        <span class="n">num_eqn</span> <span class="o">=</span> <span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_q_da</span><span class="p">(</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span><span class="o">.</span><span class="n">setArray</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">))</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">p</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Array containing values of derived quantities for output.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">mp</span><span class="p">)</span>
+        <span class="n">p</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gpVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">p</span>
+    <span class="nd">@p.setter</span>
+<div class="viewcode-block" id="State.p"><a class="viewcode-back" href="../../state.html#petclaw.state.State.p">[docs]</a>    <span class="k">def</span> <span class="nf">p</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">val</span><span class="p">):</span>
+        <span class="n">mp</span> <span class="o">=</span> <span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gpVec</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">init_p_da</span><span class="p">(</span><span class="n">mp</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gpVec</span><span class="o">.</span><span class="n">setArray</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">))</span>
+</div>
+    <span class="nd">@property</span>
+<div class="viewcode-block" id="State.F"><a class="viewcode-back" href="../../state.html#petclaw.state.State.F">[docs]</a>    <span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Array containing pointwise values (densities) of output functionals.</span>
+<span class="sd">        This is just used as temporary workspace before summing.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="mi">0</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">mF</span><span class="p">)</span>
+        <span class="n">F</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">F</span></div>
+    <span class="nd">@F.setter</span>
+<div class="viewcode-block" id="State.fset"><a class="viewcode-back" href="../../state.html#petclaw.state.State.fset">[docs]</a>    <span class="k">def</span> <span class="nf">fset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">val</span><span class="p">):</span>
+        <span class="n">mF</span> <span class="o">=</span> <span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">init_F_da</span><span class="p">(</span><span class="n">mF</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span><span class="o">.</span><span class="n">setArray</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">))</span>
+</div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">aux</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        We never communicate aux values; every processor should set its own ghost cell</span>
+<span class="sd">        values for the aux array.  The global aux vector is used only for outputting</span>
+<span class="sd">        the aux values to file; everywhere else we use the local vector.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="k">return</span> <span class="bp">None</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_aux</span><span class="p">)</span>
+        <span class="n">aux</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gauxVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">aux</span>
+    <span class="nd">@aux.setter</span>
+<div class="viewcode-block" id="State.aux"><a class="viewcode-back" href="../../state.html#petclaw.state.State.aux">[docs]</a>    <span class="k">def</span> <span class="nf">aux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">val</span><span class="p">):</span>
+        <span class="c"># It would be nice to make this work also for parallel</span>
+        <span class="c"># loading from a file.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> 
+            <span class="n">num_aux</span><span class="o">=</span><span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_init_aux_da</span><span class="p">(</span><span class="n">num_aux</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gauxVec</span><span class="o">.</span><span class="n">setArray</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">reshape</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">))</span></div>
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">num_dim</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span>
+
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">geom</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_aux</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Here we don&#39;t call super because q and aux must be properties in PetClaw</span>
+<span class="sd">        but should not be properties in PyClaw.</span>
+
+<span class="sd">        :attributes:</span>
+<span class="sd">        patch - The patch this state lives on</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+
+        <span class="kn">from</span> <span class="nn">clawpack.pyclaw</span> <span class="kn">import</span> <span class="n">geometry</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="n">geometry</span><span class="o">.</span><span class="n">Patch</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patch</span> <span class="o">=</span> <span class="n">geom</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geom</span><span class="p">,</span><span class="n">geometry</span><span class="o">.</span><span class="n">Domain</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">patch</span> <span class="o">=</span> <span class="n">geom</span><span class="o">.</span><span class="n">patches</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;&quot;&quot;A PetClaw State object must be initialized with</span>
+<span class="s">                             a PyClaw Patch or Domain object.&quot;&quot;&quot;</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span> <span class="o">=</span> <span class="bp">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_p_da</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gpVec</span> <span class="o">=</span> <span class="bp">None</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_F_da</span> <span class="o">=</span> <span class="bp">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span> <span class="o">=</span> <span class="bp">None</span>
+
+        <span class="c"># ========== Attribute Definitions ===================================</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">problem_data</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="sd">r&quot;&quot;&quot;(dict) - Dictionary of global values for this patch, </span>
+<span class="sd">            ``default = {}``&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="o">=</span><span class="mf">0.</span>
+        <span class="sd">r&quot;&quot;&quot;(float) - Current time represented on this patch, </span>
+<span class="sd">            ``default = 0.0``&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">index_capa</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_init_q_da</span><span class="p">(</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">num_aux</span><span class="o">&gt;</span><span class="mi">0</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_init_aux_da</span><span class="p">(</span><span class="n">num_aux</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">_init_aux_da</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_aux</span><span class="p">,</span><span class="n">num_ghost</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Initializes PETSc DA and global &amp; local Vectors for handling the</span>
+<span class="sd">        auxiliary array, aux. </span>
+<span class="sd">        </span>
+<span class="sd">        Initializes aux_da, gauxVec and lauxVec.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_DA</span><span class="p">(</span><span class="n">num_aux</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gauxVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span><span class="o">.</span><span class="n">createGlobalVector</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lauxVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span><span class="o">.</span><span class="n">createLocalVector</span><span class="p">()</span>
+ 
+    <span class="k">def</span> <span class="nf">_init_q_da</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_ghost</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Initializes PETSc DA and Vecs for handling the solution, q. </span>
+<span class="sd">        </span>
+<span class="sd">        Initializes q_da, gqVec and lqVec.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_DA</span><span class="p">(</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">createGlobalVector</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lqVec</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">createLocalVector</span><span class="p">()</span>
+
+    <span class="k">def</span> <span class="nf">_create_DA</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">dof</span><span class="p">,</span><span class="n">num_ghost</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;Returns a PETSc DA and associated global Vec.</span>
+<span class="sd">        Note that no local vector is returned.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span> <span class="nn">petsc4py</span> <span class="kn">import</span> <span class="n">PETSc</span>
+
+        <span class="c">#Due to the way PETSc works, we just make the patch always periodic,</span>
+        <span class="c">#regardless of the boundary conditions actually selected.</span>
+        <span class="c">#This works because in solver.qbc() we first call globalToLocal()</span>
+        <span class="c">#and then impose the real boundary conditions (if non-periodic).</span>
+
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="p">,</span> <span class="s">&#39;PeriodicType&#39;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">periodic_type</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="o">.</span><span class="n">PeriodicType</span><span class="o">.</span><span class="n">X</span>
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                <span class="n">periodic_type</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="o">.</span><span class="n">PeriodicType</span><span class="o">.</span><span class="n">XY</span>
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+                <span class="n">periodic_type</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="o">.</span><span class="n">PeriodicType</span><span class="o">.</span><span class="n">XYZ</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s">&quot;Invalid number of dimensions&quot;</span><span class="p">)</span>
+
+            <span class="n">DA</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="p">()</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">,</span>
+                                          <span class="n">dof</span><span class="o">=</span><span class="n">dof</span><span class="p">,</span>
+                                          <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_cells_global</span><span class="p">,</span>
+                                          <span class="n">periodic_type</span> <span class="o">=</span> <span class="n">periodic_type</span><span class="p">,</span>
+                                          <span class="n">stencil_width</span><span class="o">=</span><span class="n">num_ghost</span><span class="p">,</span>
+                                          <span class="n">comm</span><span class="o">=</span><span class="n">PETSc</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">DA</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="p">()</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">num_dim</span><span class="p">,</span>
+                                          <span class="n">dof</span><span class="o">=</span><span class="n">dof</span><span class="p">,</span>
+                                          <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_cells_global</span><span class="p">,</span>
+                                          <span class="n">boundary_type</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">DA</span><span class="o">.</span><span class="n">BoundaryType</span><span class="o">.</span><span class="n">PERIODIC</span><span class="p">,</span>
+                                          <span class="n">stencil_width</span><span class="o">=</span><span class="n">num_ghost</span><span class="p">,</span>
+                                          <span class="n">comm</span><span class="o">=</span><span class="n">PETSc</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">DA</span>
+
+<div class="viewcode-block" id="State.set_q_from_qbc"><a class="viewcode-back" href="../../state.html#petclaw.state.State.set_q_from_qbc">[docs]</a>    <span class="k">def</span> <span class="nf">set_q_from_qbc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">qbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Set the value of q using the array qbc. for PetSolver, this</span>
+<span class="sd">        involves setting qbc as the local vector array then perform</span>
+<span class="sd">        a local to global communication. </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="n">patch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span>
+        <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">qbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s">&quot;The case of 3D is not handled in &quot;</span>\
+            <span class="o">+</span><span class="s">&quot;this function yet&quot;</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="State.set_aux_from_auxbc"><a class="viewcode-back" href="../../state.html#petclaw.state.State.set_aux_from_auxbc">[docs]</a>    <span class="k">def</span> <span class="nf">set_aux_from_auxbc</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">auxbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Set the value of aux using the array auxbc. for PetSolver, this</span>
+<span class="sd">        involves setting auxbc as the local vector array then perform</span>
+<span class="sd">        a local to global communication. </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        
+        <span class="n">patch</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span>
+        <span class="k">if</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="n">auxbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="n">auxbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">patch</span><span class="o">.</span><span class="n">num_dim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="n">auxbc</span><span class="p">[:,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">:</span><span class="o">-</span><span class="n">num_ghost</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s">&quot;The case of 3D is not handled in &quot;</span>\
+            <span class="o">+</span><span class="s">&quot;this function yet&quot;</span><span class="p">)</span>
+
+</div>
+<div class="viewcode-block" id="State.get_qbc_from_q"><a class="viewcode-back" href="../../state.html#petclaw.state.State.get_qbc_from_q">[docs]</a>    <span class="k">def</span> <span class="nf">get_qbc_from_q</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">qbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Returns q with ghost cells attached.  For PetSolver,</span>
+<span class="sd">        this means returning the local vector.  </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">num_ghost</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span><span class="p">]</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">globalToLocal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lqVec</span><span class="p">)</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lqVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+            </div>
+<div class="viewcode-block" id="State.set_auxbc_from_aux"><a class="viewcode-back" href="../../state.html#petclaw.state.State.set_auxbc_from_aux">[docs]</a>    <span class="k">def</span> <span class="nf">set_auxbc_from_aux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">,</span><span class="n">auxbc</span><span class="p">):</span>
+        <span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Returns aux with ghost cells attached.  For PetSolver,</span>
+<span class="sd">        this means returning the local vector.  </span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">num_ghost</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">num_cells</span><span class="p">]</span>
+        
+        <span class="bp">self</span><span class="o">.</span><span class="n">aux_da</span><span class="o">.</span><span class="n">globalToLocal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gauxVec</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lauxVec</span><span class="p">)</span>
+        <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_aux</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">lauxVec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span>
+</div>
+<div class="viewcode-block" id="State.set_num_ghost"><a class="viewcode-back" href="../../state.html#petclaw.state.State.set_num_ghost">[docs]</a>    <span class="k">def</span> <span class="nf">set_num_ghost</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        This is a hack to deal with the fact that petsc4py</span>
+<span class="sd">        doesn&#39;t allow us to change the stencil_width (num_ghost).</span>
+
+<span class="sd">        Instead, we initially create DAs with stencil_width=0.</span>
+<span class="sd">        Then, in solver.setup(), we call this function to replace</span>
+<span class="sd">        those DAs with new ones that have the right stencil width.</span>
+
+<span class="sd">        This could be made more efficient using some PETSc calls,</span>
+<span class="sd">        but it only happens once so it seems not to be worth it.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">q0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_init_q_da</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q</span> <span class="o">=</span> <span class="n">q0</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="n">aux0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aux</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_init_aux_da</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_aux</span><span class="p">,</span><span class="n">num_ghost</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">aux</span> <span class="o">=</span> <span class="n">aux0</span>
+</div>
+    <span class="k">def</span> <span class="nf">sum_F</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">i</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">gFVec</span><span class="o">.</span><span class="n">strideNorm</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span>
+
+<div class="viewcode-block" id="State.get_q_global"><a class="viewcode-back" href="../../state.html#petclaw.state.State.get_q_global">[docs]</a>    <span class="k">def</span> <span class="nf">get_q_global</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="sd">r&quot;&quot;&quot;</span>
+<span class="sd">        Returns a copy of the global q array on process 0, otherwise returns None</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span> <span class="nn">petsc4py</span> <span class="kn">import</span> <span class="n">PETSc</span>
+        <span class="n">q_natural</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">createNaturalVec</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">q_da</span><span class="o">.</span><span class="n">globalToNatural</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gqVec</span><span class="p">,</span> <span class="n">q_natural</span><span class="p">)</span>
+        <span class="n">scatter</span><span class="p">,</span> <span class="n">q0Vec</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">Scatter</span><span class="o">.</span><span class="n">toZero</span><span class="p">(</span><span class="n">q_natural</span><span class="p">)</span>
+        <span class="n">scatter</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">q_natural</span><span class="p">,</span> <span class="n">q0Vec</span><span class="p">,</span> <span class="bp">False</span><span class="p">,</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">Scatter</span><span class="o">.</span><span class="n">Mode</span><span class="o">.</span><span class="n">FORWARD</span><span class="p">)</span>
+        <span class="n">rank</span> <span class="o">=</span> <span class="n">PETSc</span><span class="o">.</span><span class="n">COMM_WORLD</span><span class="o">.</span><span class="n">getRank</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">rank</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">patch</span><span class="o">.</span><span class="n">num_cells_global</span>
+            <span class="n">shape</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">num_eqn</span><span class="p">)</span>
+            <span class="n">q0</span><span class="o">=</span><span class="n">q0Vec</span><span class="o">.</span><span class="n">getArray</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="s">&#39;F&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">q0</span><span class="o">=</span><span class="bp">None</span>
+        
+        <span class="n">scatter</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+        <span class="n">q0Vec</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+
+        <span class="k">return</span> <span class="n">q0</span></div></div>
+</pre></div>
+
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="../../index.html">
+              <img class="logo" src="../../_static/clawlogo.jpg" alt="Logo"/>
+            </a></p>
+<div id="searchbox" style="display: none">
+  <h3>Quick search</h3>
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" size="18" />
+      <input type="submit" value="Go" />
+      <input type="hidden" name="check_keywords" value="yes" />
+      <input type="hidden" name="area" value="default" />
+    </form>
+    <p class="searchtip" style="font-size: 90%">
+    Enter search terms or a module, class or function name.
+    </p>
+</div>
+<script type="text/javascript">$('#searchbox').show(0);</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+
+    <div class="footer">
+        &copy; Copyright 2010-2011, Kyle Mandli, David I. Ketcheson, Amal Alghamdi, and Aron Ahmadia.
+      Created using <a href="http://sphinx.pocoo.org/">Sphinx</a> 1.0.7.
+    </div>
+  </body>
+</html>
