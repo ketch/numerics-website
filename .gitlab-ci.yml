@@ -2,3 +2,8 @@
 include:
   - project: 'tirc-infrastructure/helper'
     file: '/templates/kube.ci.yml'
+
+deploy:
+  before_script:
+    - kubectl create secret docker-registry gitregcred --docker-server=$CI_REGISTRY --docker-username=$CI_DEPLOY_USER --docker-password=$CI_DEPLOY_PASSWORD --namespace=$KUBE_NAMESPACE --dry-run=client -o yaml > gitregcred.yml
+    - kubectl --kubeconfig=$KUBE_CONFIG_FILE apply --namespace=$KUBE_NAMESPACE -f gitregcred.yml
