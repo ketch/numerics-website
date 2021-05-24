@@ -32,7 +32,7 @@ spec:
       imagePullSecrets:
         - name: gitregcred
       containers:
-        - image: ${$CI_REGISTRY_IMAGE}:${CI_PIPELINE_IID}
+        - image: ${CI_REGISTRY_IMAGE}:${CI_PIPELINE_IID}
           imagePullPolicy: Always
           name: ${CI_ENVIRONMENT_SLUG}-server
           ports:
