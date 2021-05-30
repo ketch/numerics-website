@@ -28,7 +28,7 @@
 	
 
 	<div id="main">
-	
+	<!-- 
 		<div id="sidebar">
 			<div class="sidebarbox">
 				
@@ -40,18 +40,51 @@
 				</ul>
 			</div>
 		</div>
+        -->
 		
 		
 		<div id="content">
 			<h2>Research</h2>
-			<p>The development of new strategies and methods to solve ordinary and partial differential equations and their application to wave propagation problems are central to our interests. Our group includes researchers with backgrounds in mathematics, computational science, physics, and fluid dynamics, and partners with other groups in application areas including photonics, seismology, and combustion.  A few of our current and recent research thrusts are highlighted below.</p>
+			<p>Research in the Numerical Mathematics Group focuses on development of powerful numerical methods
+                        and their application to mathematical models.  A few current and recent research thrusts are highlighted below.</p>
 		
 			
 			
+                        <h3>Structure-preserving discretizations</h3>
+            <img class="floatRight" src="//www.davidketcheson.info/assets/paper_images/ketcheson2021numerical.png" height="200"  alt="Circular hydraulic jump" />			
+
+                        <p>Many mathematical models possess structural properties that characterize their
+                        behavior in important qualitative ways.  Such properties may include conservation
+                        or dissipation of energy, or positivity of values such as density, depth, or concentration.
+                        Numerical discretizations that preserve this structure are preferable and often
+                        essential.  Development of such discretizations can be very challenging.
+                        Some of our recent projects along these lines include:
+                        <ul>
+                            <li><a href="http://arxiv.org/abs/2103.09664">Enforcing entropy stability to model flow in the kitchen sink</a></li>
+                            <li><a href="http://arxiv.org/abs/2009.01133">Enforcing maximum and minimum bounds for scalar transport problems</a></li>
+                            <li><a href="http://dx.doi.org/10.4208/CICP.OA-2020-0119">Preserving invariants of dispersive nonlinear wave equations</a></li>
+                            <li><a href="https://doi.org/10.1007/s00211-020-01158-4">Relaxation time integrators that preserve an arbitrary functional equality or inequality</a></li>
+                        </ul>
+                            </p>
+
+
 			<h3>Optimization of time integrators</h3>
             <img class="floatRight" src="img/scaled_spec.png" height="200"  alt="Spectral optimization of a Runge-Kutta method" />			
 
-			<p>The method of lines is a popular and effective approach to high order accurate solution of time-dependent PDEs. The time integration is typically achieved by use of multistage (e.g. Runge-Kutta) or linear multistep methods. Because of the large number of ODEs involved, this integration is expensive both in terms of computation and memory. These issues are critical when high order accurate discretizations (e.g. spectral methods, WENO method, DG method, etc.) are used for the discretization of the spatial derivatives. Our goal in this area is to develop stable methods that are computationally efficient and make efficient use of limited computer memory, by developing schemes that are optimized for</p>
+                        <p>The method of lines is a popular and effective
+                        approach to high order accurate solution of
+                        time-dependent PDEs. The time integration is typically
+                        achieved by use of multistage (e.g. Runge-Kutta) or
+                        linear multistep methods. Because of the large number
+                        of ODEs involved, this integration is expensive both in
+                        terms of computation and memory. These issues are
+                        critical when high order accurate discretizations (e.g.
+                        spectral methods, WENO method, DG method, etc.) are
+                        used for the discretization of the spatial derivatives.
+                        Our goal in this area is to develop stable methods that
+                        are computationally efficient and make efficient use of
+                        limited computer memory, by developing schemes that are
+                        optimized for</p>
 				<ul>
 					<li>linear stability</li>
 					<li>strong stability preservation (or positivity preservation)</li>
