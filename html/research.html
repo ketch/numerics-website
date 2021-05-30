@@ -44,14 +44,14 @@
 		
 		
 		<div id="content">
-			<h2>Research</h2>
-			<p>Research in the Numerical Mathematics Group focuses on development of powerful numerical methods
-                        and their application to mathematical models.  A few current and recent research thrusts are highlighted below.</p>
+                    <h2>Research</h2>
+                    <p>Research in the Numerical Mathematics Group focuses on development of powerful numerical methods
+                    and their application to mathematical models.  A few current and recent research thrusts are highlighted below.</p>
 		
 			
 			
-                        <h3>Structure-preserving discretizations</h3>
-            <img class="floatRight" src="//www.davidketcheson.info/assets/paper_images/ketcheson2021numerical.png" height="200"  alt="Circular hydraulic jump" />			
+                    <h3>Structure-preserving discretizations</h3>
+                    <img class="floatRight" src="//www.davidketcheson.info/assets/paper_images/ketcheson2021numerical.png" height="200"  alt="Circular hydraulic jump" />			
 
                         <p>Many mathematical models possess structural properties that characterize their
                         behavior in important qualitative ways.  Such properties may include conservation
@@ -66,54 +66,54 @@
                             <li><a href="https://doi.org/10.1007/s00211-020-01158-4">Relaxation time integrators that preserve an arbitrary functional equality or inequality</a></li>
                         </ul>
                             </p>
+			<hr />
 
 
-			<h3>Optimization of time integrators</h3>
-            <img class="floatRight" src="img/scaled_spec.png" height="200"  alt="Spectral optimization of a Runge-Kutta method" />			
+                    <h3>Optimization of time integrators</h3>
+                    <img class="floatRight" src="img/scaled_spec.png" height="200"  alt="Spectral optimization of a Runge-Kutta method" />			
 
                         <p>The method of lines is a popular and effective
                         approach to high order accurate solution of
                         time-dependent PDEs. The time integration is typically
-                        achieved by use of multistage (e.g. Runge-Kutta) or
+                        achieved by use of Runge-Kutta or
                         linear multistep methods. Because of the large number
                         of ODEs involved, this integration is expensive both in
-                        terms of computation and memory. These issues are
-                        critical when high order accurate discretizations (e.g.
-                        spectral methods, WENO method, DG method, etc.) are
-                        used for the discretization of the spatial derivatives.
-                        Our goal in this area is to develop stable methods that
-                        are computationally efficient and make efficient use of
-                        limited computer memory, by developing schemes that are
-                        optimized for</p>
-				<ul>
-					<li>linear stability</li>
-					<li>strong stability preservation (or positivity preservation)</li>
-					<li>accuracy</li>
-					<li>minimal storage requirements</li>
-				</ul>
-			<p>Matrix-free explicit methods can be high-order accurate, simple to implement, and inexpensive in terms of computational cost per time step. However, they are subject to stringent CFL stability limitations.  		Even for wave applications, if the resolution of all temporal scales is not required, or if the mesh is highly non-uniform or anisotropic, the CFL condition may be overly restrictive.  Furthermore, spatially high order methods lead to systems of ODEs that become stiffer as the order of the method increases.
-These considerations suggest that implicit time integration schemes may be advantageous in such applications.   However, for nonlinear wave applications, high order accurate methods typically lead to oscillatory solutions when used with large time steps.  We are developing <a href="/papers/dwrk2011/downwind_ssp.html">a new class of implicit SSP Runge-Kutta schemes</a> that offer the potential to overcome this difficulty.</p> 
-
-
+                        terms of computation and memory.  Using a time integrator
+                        with optimized efficiency and robsustness properties can
+                        yield huge dividends.  We design such integrators,
+                        designing them for properties relevant to specific applications.
+                        Such properties include:</p>
+                        <ul>
+                                <li>absolute stability regions</a></li>
+                                <li>strong stability preservation</a></li>
+                                <li>positivity preservation</a></li>
+                                <li>accuracy</li>
+                                <li>efficient time step adaptation</li>
+                                <li>minimal storage requirements</li>
+                        </ul>
+                        <p>It is often useful to combine these objectives to
+                        design versatile methods.</p>
+			<hr />
 				
-			<h3>Nonlinear waves in heterogeneous materials</h3>
-            <img class="floatRight" src="img/quadrants.png" height="200" alt="Waves in heterogeneous media" />			
+                    <h3>Nonlinear waves</h3>
+                    <img class="floatRight" src="img/quadrants.png" height="200" alt="Waves in heterogeneous media" />			
 
-				<p>Solutions of systems of nonlinear first-order hyperbolic PDEs with uniform coefficients are relatively
-				well understood; in particular, their long-term behavior is characterized by shock formation
-				and entropy decay.  Solutions of hyperbolic systems with spatially varying coefficients
-				exhibit qualitatively different behavior, including 
-				<a href="/papers/quezada-thesis/quezada-thesis.html">solitary wave formation</a> and 
-				<a href='http://arxiv.org/abs/1105.2892'>shock suppression</a>.
-				We are studying these behaviors for elastic, electromagnetic, and shallow water waves
-				in structured and random media.  We are developing new understanding of these behaviors
-				based on numerical simulations and homogenization theory.</p>
-			
-            <h3>Numerical Software Development</h3>
-            <img class="floatRight" src="img/pyclaw_design.gif" width="400" alt="PyClaw architecture" />			
-				<p>In order for new numerical algorithms to have impact, they must be implemented in software
-            that is both easy to use and powerful enough to solve interesting problems.  Computational science
-			software development is an integral part of our research.  For more information, see our
+                        <p>We apply these powerful numerical methods to discover, characterize, and understand
+                        behavior of waves in novel applications.  Much of our work in this area focuses on water
+                        waves, ranging from <a href"http://arxiv.org/abs/2103.09664">flow in the kitchen sink</a>
+                        to <a href="https://doi.org/10.1007/s00024-019-02316-y">tsunamis</a> to
+                        <a href="http://arxiv.org/abs/1907.07094">waves in channels</a>.  
+			<hr />
+
+                    <h3>Numerical Software and Numerical Analysis Tools</h3>
+                    <img class="floatRight" src="img/pyclaw_design.gif" width="400" alt="PyClaw architecture" />			
+                        <p>In order for new numerical algorithms to have impact, they must be implemented in software
+                        that is both easy to use and powerful enough to solve interesting problems.  Computational science
+			software development is an integral part of our research.  Additionally, we develop and
+                        maintain software whose purpose is to facilitate the design and understanding of
+                        numerical methods themselves.
+
+                        For more information, see our
 			<a href="/software.html">software page</a>.
 				
 								
