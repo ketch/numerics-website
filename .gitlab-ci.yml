@@ -4,11 +4,16 @@ include:
     file: '/templates/kube.ci.yml'
 
 deploy:
-  before_script:
-    - kubectl config view
-    - kubectl version
-    - kubectl apply -f /opt/kaust/kcp-crt.yml
-    - kubectl apply -f /opt/kaust/kcr-reg.yml
-    - kubectl apply -f /opt/kaust/kaust-crt.yml
-    - kubectl create secret docker-registry gitregcred --docker-server=$CI_REGISTRY --docker-username=$KUBE_DEPLOY_USER --docker-password=$KUBE_DEPLOY_PASS --namespace=$KUBE_NAMESPACE --dry-run=client -o yaml > gitregcred.yml
-    - kubectl --kubeconfig=$KUBE_CONFIG_FILE apply --namespace=$KUBE_NAMESPACE -f gitregcred.yml
+  variables:
+    DOCKER_REGISTRY_SECRET: "gitregcred"
+    DOCKER_REGISTRY_SERVER: "$CI_REGISTRY"
+    DOCKER_REGISTRY_USERNAME: "$KUBE_DEPLOY_USER"
+    DOCKER_REGISTRY_PASSWORD: "$KUBE_DEPLOY_PASS"
+  # before_script:
+  #   - kubectl config view
+  #   - kubectl version
+  #   - kubectl apply -f /opt/kaust/kcp-crt.yml
+  #   - kubectl apply -f /opt/kaust/kcr-reg.yml
+  #   - kubectl apply -f /opt/kaust/kaust-crt.yml
+  #   - kubectl create secret docker-registry gitregcred --docker-server=$CI_REGISTRY --docker-username=$KUBE_DEPLOY_USER --docker-password=$KUBE_DEPLOY_PASS --namespace=$KUBE_NAMESPACE --dry-run=client -o yaml > gitregcred.yml
+  #   - kubectl --kubeconfig=$KUBE_CONFIG_FILE apply --namespace=$KUBE_NAMESPACE -f gitregcred.yml
