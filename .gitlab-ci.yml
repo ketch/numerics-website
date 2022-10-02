@@ -2,4 +2,3 @@
 include:
   - project: 'tirc-infrastructure/helper'
     file: '/templates/rancher.ci.yml'
-
