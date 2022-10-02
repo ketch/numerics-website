@@ -2,8 +2,3 @@
 include:
   - project: 'tirc-infrastructure/helper'
     file: '/templates/rancher.ci.yml'
-
-deploy:
-  variables:
-    CI_DEPLOY_USER: $CI_DEPLOY_USER
-    CI_DEPLOY_PASSWORD: $CI_DEPLOY_PASSWORD
