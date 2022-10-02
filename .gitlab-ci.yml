@@ -1,11 +1,5 @@
 ---
 include:
   - project: 'tirc-infrastructure/helper'
-    file: '/templates/kube.ci.yml'
+    file: '/templates/rancher.ci.yml'
 
-deploy:
-  variables:
-    DOCKER_REGISTRY_SECRET: "gitregcred"
-    DOCKER_REGISTRY_SERVER: "$CI_REGISTRY"
-    DOCKER_REGISTRY_USERNAME: "$KUBE_DEPLOY_USER"
-    DOCKER_REGISTRY_PASSWORD: "$KUBE_DEPLOY_PASS"
