@@ -105,4 +105,4 @@ spec:
   tls:
     - hosts:
         - ${INGRESS_HOST}
-      secretName:  ${TLS_SECRET_NAME}
+      secretName: ${TLS_SECRET_NAME}
