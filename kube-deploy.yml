@@ -101,7 +101,20 @@ spec:
                   number: 80
             path: "/${INGRESS_PREFIX}"
             pathType: Prefix
+    - host: ${INGRESS_HOST_CLUSTER}
+      http:
+        paths:
+          - backend:
+              service:
+                name: ${CI_ENVIRONMENT_SLUG}-svc
+                port:
+                  number: 80
+            path: "/${INGRESS_PREFIX}"
+            pathType: Prefix
   tls:
     - hosts:
         - ${INGRESS_HOST}
       secretName: ${TLS_SECRET_NAME}
+    - hosts:
+        - ${INGRESS_HOST_CLUSTER}
+      secretName: ${TLS_SECRET_NAME_CLUSTER}
