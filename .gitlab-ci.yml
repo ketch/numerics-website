@@ -1,4 +1,4 @@
 ---
 include:
-  - project: 'tirc-infrastructure/helper'
+  - project: 'pipelines/helper'
     file: '/templates/rancher.ci.yml'

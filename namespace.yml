@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${CI_COMMIT_REF_SLUG}
+  finalizers:
+    - controller.cattle.io/namespace-auth
+  labels:
+    kubernetes.io/metadata.name: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${CI_COMMIT_REF_SLUG}
+    gitlab.kaust.edu.sa/projectId: "${CI_PROJECT_ID}"
+    kaust/application: "httpd"
+    kaust/department: "CEMSE"
