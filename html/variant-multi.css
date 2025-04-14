@@ -82,6 +82,11 @@ li{padding-bottom:5px;}
 #credits p{text-align:left;font-size: 0.8em;margin:0;padding:0;line-height:1.4em;}
 #credits a{color:#aaa;font-weight:400;}
 
+div.full {
+  margin-top: 2em;
+  margin-bottom: 2em;
+}
+
 .full{clear: left; float: left;width: 99%;}
 .leftCentered{text-align: center; float:left;width:50%;}
 .left{float:left;width:50%;}
