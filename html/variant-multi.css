@@ -15,6 +15,9 @@ h4{font-size: 1.2em; color: #083848;font-family:Georgia,serif;font-weight:400;ma
 ul,ol,dl{margin:0 0 20px 20px; padding:0;}
 li{padding-bottom:5px;}
 
+p.major{font-size:1.2em;line-height:1.7em;margin-bottom:15px;}
+#content ul.major li{font-size: 1.2em;}
+
 #containerfull,#container980,#container760,#container600{margin:0 auto;padding:0;overflow:hidden;border-left:1px solid #ddd;border-right:1px solid #ddd;}
 #containerfull{width:100%;border:0;}
 #container980{width:980px;}
@@ -41,7 +44,7 @@ li{padding-bottom:5px;}
 
 #content{ word-break: keep-all; line-height: normal; width:72%;}
 #content ul.news li{font-size: 140%;}
-#content ul.news li a{font-weight: bold;text-decoration:none}
+#content ul.news li a{font-weight: bold}
 
 .greybg { background-color: #ded3a6; }
 
