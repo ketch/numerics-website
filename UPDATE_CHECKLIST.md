@@ -62,7 +62,7 @@ https://www.davidketcheson.info/publications.html.
 - [x] Broken image: `//www.davidketcheson.info/assets/paper_images/ketcheson2021numerical.png` returns 404
 - [x] Broken link: `<a href"http://arxiv.org/abs/2103.09664">` (missing `=`)
 - [x] "robsustness" → "robustness"
-- [ ] Example projects are all 2019–2021; add recent work (hyperbolized dispersive
+- [x] Example projects are all 2019–2021; add recent work (hyperbolized dispersive
       equations, conservative methods for NLS/KdV/BBM, epidemiology)
 - [x] Stray `</ul>` and unclosed `<p>` in the software section
 

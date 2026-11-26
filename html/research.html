@@ -31,82 +31,120 @@
 		
 		<div id="content">
                     <h2>Research</h2>
-                    <p>Research in the Numerical Mathematics Group focuses on development of powerful numerical methods
-                    and their application to mathematical models.  A few current and recent research thrusts are highlighted below.</p>
-		
-			
-			
+                    <p>The Numerical Mathematics Group develops and analyzes numerical methods for differential
+                    equations and uses them to study wave propagation.  Current and recent research directions
+                    are described below; see the <a href="/publications.html">publications page</a> for a complete list.</p>
+
+                    <h3>Hyperbolic approximation of dispersive equations</h3>
+                    <img class="floatRight" src="img/paper_images/2025_hyperbolization.png" height="200" alt="Hyperbolic approximation of a higher-order PDE" />
+
+                        <p>Many wave models include higher-order derivative terms; examples are the dispersive terms
+                        in the Korteweg-de Vries (KdV), Benjamin-Bona-Mahony (BBM), and nonlinear Schr&ouml;dinger (NLS)
+                        equations.  We study first-order hyperbolic systems whose solutions approximate those of
+                        such higher-order equations and converge to them in a relaxation limit.  This work includes
+                        a general framework for constructing these approximations, analysis of the structure and
+                        solutions of the resulting systems, and numerical methods for them that are asymptotic
+                        preserving (consistent with the original equation in the relaxation limit) and that conserve
+                        analogs of the original equation's invariants.</p>
+                        <ul>
+                            <li><a href="https://doi.org/10.1088/1361-6544/adc6e8">A framework for first-order hyperbolic approximation of arbitrarily high-order PDEs</a></li>
+                            <li>Hyperbolic approximations of the <a href="https://doi.org/10.1007/s10915-025-02898-x">KdV</a>,
+                                <a href="https://arxiv.org/abs/2511.10044">BBM</a>, and
+                                <a href="https://doi.org/10.1111/sapm.70129">NLS</a> equations, and of
+                                <a href="https://arxiv.org/abs/2611.03642">NLS in multiple space dimensions</a></li>
+                            <li><a href="https://arxiv.org/abs/2609.22864">Asymptotic-preserving exponential integrators for the hyperbolic KdV system</a></li>
+                            <li><a href="https://arxiv.org/abs/2606.12162">Tsunami modeling that combines hyperbolic reformulations of the Serre-Green-Naghdi equations with the shallow water equations near shore</a></li>
+                        </ul>
+			<hr />
+
                     <h3>Structure-preserving discretizations</h3>
-                    <img class="floatRight" src="img/paper_images/ketcheson2021numerical.png" height="200"  alt="Circular hydraulic jump" />			
+                    <img class="floatRight" src="img/paper_images/ketcheson2021numerical.png" height="200" alt="Circular hydraulic jump" />
 
                         <p>Many mathematical models possess structural properties that characterize their
                         behavior in important qualitative ways.  Such properties may include conservation
                         or dissipation of energy, or positivity of values such as density, depth, or concentration.
                         Numerical discretizations that preserve this structure are preferable and often
-                        essential.  Development of such discretizations can be very challenging.
-                        Some of our recent projects along these lines include:</p>
+                        essential.  Much of our work in this area builds on relaxation methods, which modify
+                        each step of a time integrator so that the numerical solution conserves (or dissipates)
+                        a chosen quantity.  Recent projects include:</p>
                         <ul>
-                            <li><a href="http://arxiv.org/abs/2103.09664">Enforcing entropy stability to model flow in the kitchen sink</a></li>
-                            <li><a href="http://arxiv.org/abs/2009.01133">Enforcing maximum and minimum bounds for scalar transport problems</a></li>
-                            <li><a href="http://dx.doi.org/10.4208/CICP.OA-2020-0119">Preserving invariants of dispersive nonlinear wave equations</a></li>
-                            <li><a href="https://doi.org/10.1007/s00211-020-01158-4">Relaxation time integrators that preserve an arbitrary functional equality or inequality</a></li>
+                            <li><a href="https://doi.org/10.1007/s10915-023-02312-4">Relaxation methods that conserve several invariants at once</a>,
+                                applied to the <a href="https://doi.org/10.1137/23M1598118">nonlinear Schr&ouml;dinger equation</a> and to
+                                <a href="https://arxiv.org/abs/2604.05940">Schr&ouml;dinger-Poisson systems</a></li>
+                            <li><a href="https://doi.org/10.1137/25M183314X">Essentially explicit, arbitrarily high-order methods that conserve mass, momentum, and energy for the BBM, KdV, and NLS equations</a></li>
+                            <li><a href="https://doi.org/10.1051/m2an/2025002">Explicit Runge-Kutta methods that preserve energy to higher order than their classical order of accuracy</a></li>
+                            <li><a href="https://doi.org/10.1002/fld.5070">Entropy-dissipative simulation of the circular hydraulic jump (flow in the kitchen sink)</a></li>
+                            <li><a href="https://doi.org/10.1007/s10915-022-01784-0">Bound-preserving limiting for Runge-Kutta discretizations of hyperbolic conservation laws</a></li>
+                            <li><a href="https://doi.org/10.1007/s00211-020-01158-4">General relaxation methods for initial-value problems</a></li>
                         </ul>
 			<hr />
 
+                    <h3>Design and analysis of time integrators</h3>
+                    <img class="floatRight" src="img/scaled_spec.png" height="200" alt="Spectral optimization of a Runge-Kutta method" />
 
-                    <h3>Optimization of time integrators</h3>
-                    <img class="floatRight" src="img/scaled_spec.png" height="200"  alt="Spectral optimization of a Runge-Kutta method" />			
-
-                        <p>The method of lines is a popular and effective
-                        approach to high order accurate solution of
-                        time-dependent PDEs. The time integration is typically
-                        achieved by use of Runge-Kutta or
-                        linear multistep methods. Because of the large number
-                        of ODEs involved, this integration is expensive both in
-                        terms of computation and memory.  Using a time integrator
-                        with optimized efficiency and robustness properties can
-                        yield huge dividends.  We design such integrators,
-                        designing them for properties relevant to specific applications.
-                        Such properties include:</p>
+                        <p>The method of lines reduces a time-dependent PDE to a large system of ODEs, which
+                        is usually solved with a Runge-Kutta or linear multistep method.  The choice of
+                        time integrator strongly affects both cost and robustness.  We design integrators
+                        for the needs of particular classes of problems, optimizing properties such as
+                        absolute stability, strong stability and positivity preservation, accuracy,
+                        efficient step size adaptation, and memory use, and we develop the theory needed
+                        to analyze them.  Recent work includes:</p>
                         <ul>
-                                <li>absolute stability regions</li>
-                                <li>strong stability preservation</li>
-                                <li>positivity preservation</li>
-                                <li>accuracy</li>
-                                <li>efficient time step adaptation</li>
-                                <li>minimal storage requirements</li>
+                            <li>Diagonally implicit and explicit Runge-Kutta methods with high weak stage order, which avoid order reduction
+                                for problems with time-dependent boundary conditions
+                                (<a href="https://doi.org/10.2140/camcos.2023.18.1">2023</a>,
+                                <a href="https://doi.org/10.1137/22M1483943">2024</a>,
+                                <a href="https://doi.org/10.1137/23M1606812">2025</a>)</li>
+                            <li><a href="https://doi.org/10.1007/s10915-024-02627-w">A-stable diagonally implicit Runge-Kutta methods of orders six to eight with embedded error estimators</a></li>
+                            <li><a href="https://arxiv.org/abs/2610.22685">Optimized A-stable linear multistep methods for stiff problems</a></li>
+                            <li><a href="https://doi.org/10.2140/camcos.2025.20.29">Order conditions for Runge-Kutta-like methods with solution-dependent coefficients</a>, such as modified Patankar and GeCo methods</li>
+                            <li><a href="https://doi.org/10.1145/3573384">Computing with B-series</a>, the series expansions used to analyze Runge-Kutta and related methods</li>
                         </ul>
-                        <p>It is often useful to combine these objectives to
-                        design versatile methods.</p>
-			<hr />
-				
-                    <h3>Nonlinear waves</h3>
-                    <img class="floatRight" src="img/quadrants.png" height="200" alt="Waves in heterogeneous media" />			
-
-                        <p>We apply these powerful numerical methods to discover, characterize, and understand
-                        behavior of waves in novel applications.  Much of our work in this area focuses on water
-                        waves, ranging from <a href="http://arxiv.org/abs/2103.09664">flow in the kitchen sink</a>
-                        to <a href="https://doi.org/10.1007/s00024-019-02316-y">tsunamis</a> to
-                        <a href="http://arxiv.org/abs/1907.07094">waves in channels</a>.</p>
 			<hr />
 
-                    <h3>Numerical Software and Numerical Analysis Tools</h3>
-                    <img class="floatRight" src="img/pyclaw_design.gif" width="400" alt="PyClaw architecture" />			
-                        <p>In order for new numerical algorithms to have impact, they must be implemented in software
-                        that is both easy to use and powerful enough to solve interesting problems.  Computational science
-			software development is an integral part of our research.  Additionally, we develop and
-                        maintain software whose purpose is to facilitate the design and understanding of
-                        numerical methods themselves.
+                    <h3>Nonlinear waves in periodic media</h3>
+                    <img class="floatRight" src="img/paper_images/2025_Euler_homogenization.png" height="200" alt="Solitary wave formation in the compressible Euler equations" />
 
-                        For more information, see our
-			<a href="/software.html">software page</a>.</p>
-				
-								
-			
+                        <p>Solutions of nonlinear hyperbolic conservation laws with constant coefficients
+                        typically form shock waves.  When the medium varies periodically, solutions often behave
+                        differently: an effective dispersion arising from the periodic structure leads to the
+                        formation of solitary waves, and shock formation may be avoided.  We use multiple-scale
+                        perturbation theory to derive constant-coefficient effective (homogenized) equations for
+                        such problems, which turn out to be dispersive, and compare their solutions with direct
+                        simulations of the original systems.</p>
+                        <ul>
+                            <li>Shallow water waves over periodic bathymetry, in <a href="https://doi.org/10.1137/23M1614869">one</a>
+                                and <a href="https://doi.org/10.1017/jnw.2025.1">two</a> space dimensions</li>
+                            <li><a href="https://doi.org/10.1137/24M1712527">Solitary wave formation in the compressible Euler equations with periodically-varying density</a></li>
+                            <li><a href="https://doi.org/10.4310/cms.260326190256">Isentropic gas in a pipe with periodically-varying cross-section</a></li>
+                            <li><a href="https://doi.org/10.1017/jfm.2021.267">Solitary water waves created by variations in bathymetry</a></li>
+                        </ul>
+                        <p>Other work on water waves includes <a href="https://doi.org/10.1007/s00024-019-02316-y">wave shoaling on steep continental slopes</a>
+                        and the tsunami modeling described above.</p>
 			<hr />
 
-			
-			
+                    <h3>Mathematical epidemiology</h3>
+
+                        <p>We also study compartmental models of epidemics:</p>
+                        <ul>
+                            <li><a href="https://doi.org/10.1007/s00285-021-01628-9">Optimal control of an SIR epidemic through finite-time non-pharmaceutical intervention</a></li>
+                            <li><a href="https://doi.org/10.3390/math9131513">A review of matrix SIR Arino epidemic models</a></li>
+                            <li><a href="https://doi.org/10.1038/s41598-022-10097-z">Rapid evolution of SARS-CoV-2 and its challenge to human defenses</a></li>
+                            <li><a href="https://arxiv.org/abs/2610.01111">Models with waning immunity and infection-driven immune escape</a></li>
+                        </ul>
+			<hr />
+
+                    <h3>Numerical software and numerical analysis tools</h3>
+                    <img class="floatRight" src="img/pyclaw_design.gif" width="400" alt="PyClaw architecture" />
+                        <p>Computational science software development is an integral part of our research.
+                        We develop open-source software both for solving PDEs and for designing and analyzing
+                        numerical methods:
+                        <a href="/software.html#petclaw">PyClaw</a>, a parallel solver for hyperbolic PDEs;
+                        <a href="/software.html#nodepy">NodePy</a> and <a href="/software.html#bseries">BSeries.jl</a>,
+                        for analyzing ODE integrators; and <a href="/software.html#rkopt">RK-Opt</a>, for designing
+                        optimized Runge-Kutta methods.  For more information, see our
+                        <a href="/software.html">software page</a>.</p>
+			<hr />
 
 
 			</div>
