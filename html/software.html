@@ -22,7 +22,6 @@
 			<li><a href="/research.html">Research</a></li>
 			<li><a href="/publications.html">Publications</a></li>
 			<li><a class="current" href="/software.html">Software</a></li>
-			<li><a href="/openings.html">Open Positions</a></li>
 		</ul>
 	</div>
 	
@@ -30,7 +29,7 @@
 	<div id="main">
 		<div id="content">
 			<h2>Software</h2>
-			<body>
+			<p>
 			Software development is an integral part of our research.  
 			In order for new numerical algorithms to have impact, they must be implemented in software
 			that is both easy to use and powerful enough to solve interesting problems.<br>
@@ -46,7 +45,7 @@
 			
             Below you will find brief descriptions of and links to the software packages developed 
             within our group and with collaborators.  Smaller scripts used for a specific paper can be found
-            in links on our <a href="publications.html">publications page</a>.</body><br><br>
+            in links on our <a href="publications.html">publications page</a>.</p><br><br>
 		</div><hr/>
 		<div id="content">
 			<h3><a name="petclaw">PyClaw</a></h3>
@@ -54,7 +53,7 @@
 				<a class="button black" href="http://github.com/clawpack/pyclaw">Code</a>
 				<a class="button black" href="http://dx.doi.org/10.1137/110856976">Paper</a>
 				<br><br>
-				<body>A parallel finite volume solver that includes the algorithms of <a href="http://www.clawpack.org">Clawpack</a> and <a href="http://numerics.kaust.edu.sa/papers/sharpclaw2011/sharpclaw2011.html">SharpClaw</a>.  Scalable to tens of thousands of processors, with a convenient Python interface.</body>
+				<p>A parallel finite volume solver that includes the algorithms of <a href="http://www.clawpack.org">Clawpack</a> and <a href="http://numerics.kaust.edu.sa/papers/sharpclaw2011/sharpclaw2011.html">SharpClaw</a>.  Scalable to tens of thousands of processors, with a convenient Python interface.</p>
 				</p><br>
 		</div><hr/>
 		
@@ -64,14 +63,14 @@
 				<a class="button black" href="//github.com/ketch/RK-opt">Code</a>
 				<a class="button black" href="//joss.theoj.org/papers/10.21105/joss.02514.pdf">Paper</a>
 				<br><br>
-                                <body>A collection of tools for designing
+                                <p>A collection of tools for designing
                                 Runge-Kutta and multistep Runge-Kutta methods
                                 with prescribed or optimized stability and
                                 accuracy properties.  Written primarily in
                                 MATLAB and makes use of the Optimization
                                 Toolbox and Global Optimization Toolbox, as
                                 well as CVX.
-                                </body><br><br>				
+                                </p><br><br>				
 		</div><hr/>
 
 		<div id="content">
@@ -80,30 +79,38 @@
 				<a class="button black" href="https://github.com/ketch/nodepy/">Code</a>
 				<a class="button black" href="//joss.theoj.org/papers/10.21105/joss.02515.pdf">Paper</a>
 				<br><br>
-                                <body>A software laboratory for designing,
+                                <p>A software laboratory for designing,
                                 analyzing, and testing numerical methods for
                                 initial value ODEs, written in Python. NodePy
                                 takes an object-oriented approach, in which the
                                 basic object is a numerical ODE solver (e.g., a
-                                Runge-Kutta or linear multistep method).
+                                Runge-Kutta or linear multistep method).</p>
 		</div><br>
 
 		<div id="content">
-			<h3><a name="bseries">bseries.jl</a></h3>
+			<h3><a name="bseries">BSeries.jl</a></h3>
 				<a class="button black" href="https://ranocha.de/BSeries.jl/stable/">Documentation</a>
 				<a class="button black" href="https://github.com/ranocha/BSeries.jl">Code</a>
-				<a class="button black" href="https://arxiv.org/abs/2111.11680">Paper</a>
+				<a class="button black" href="https://doi.org/10.1145/3573384">Paper</a>
 				<br><br>
-                                <body>A software laboratory for designing,
-                                analyzing, and testing numerical methods for
-                                initial value ODEs, written in Python. NodePy
-                                takes an object-oriented approach, in which the
-                                basic object is a numerical ODE solver (e.g., a
-                                Runge-Kutta or linear multistep method).
+                                <p>A Julia package for computing with
+                                B-series, the formal series expansions used to
+                                analyze numerical integrators for ODEs.
+                                BSeries.jl computes the B-series of Runge-Kutta
+                                and other time integration methods, implements
+                                the composition and substitution laws, and
+                                performs backward error analysis by computing
+                                modified equations and modifying integrators.
+                                Computations can be done numerically or
+                                symbolically. Developed with Hendrik Ranocha;
+                                builds on <a href="https://github.com/SciML/RootedTrees.jl">RootedTrees.jl</a>.</p>
 		</div><br>
+		<div class="clear">&nbsp;</div>
+	</div>
+
 
 	<div id="credits">
-		<p>&copy; 2011 David Ketcheson and Matteo Parsani<br />
+		<p>&copy; 2011-2026 David Ketcheson<br />
 		<span class="small">Site design based on a template from <a href="http://andreasviklund.com/">Andreas Viklund</a></span></p>
 	</div>  
 </div>
